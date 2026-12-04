@@ -1,5 +1,7 @@
 use std::path::Path;
 
+// MARK: Tipo de archivo
+
 /// Tipo de archivo CSV detectado a partir del nombre de fichero.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum CsvFileType {
@@ -62,6 +64,8 @@ impl CsvFileType {
     }
 }
 
+// MARK: Registro NCU
+
 /// Registro para `datos_ncu`
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NcuRecord {
@@ -74,6 +78,8 @@ pub struct NcuRecord {
     pub stop_button: bool,
     pub bluetooth_enabled: bool,
 }
+
+// MARK: Registro de sensores
 
 /// Registro para `datos_ncu_sensor` y `datos_hsu`
 #[derive(Debug, Clone, PartialEq)]
@@ -91,6 +97,8 @@ pub struct SensorRecord {
     pub snow_alarm: bool,
     pub snow_sensor_com_error: bool,
 }
+
+// MARK: Registro TCU
 
 /// Registro para `datos_tcu`
 #[derive(Debug, Clone, PartialEq)]
@@ -124,9 +132,46 @@ pub struct TcuRecord {
     pub power_section_alarms: Option<i64>,
 }
 
+// MARK: Registro de eventos
+
 /// Registro para `ncu_event_log`
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct EventLogRecord {
     pub timestamp: i64,
     pub event: String,
+}
+
+// MARK: Tests
+
+#[cfg(test)]
+mod tests {
+    use super::CsvFileType;
+
+    #[test]
+    fn test_detect_file_type() {
+        assert_eq!(
+            CsvFileType::detect_from_filename("NCU_2026-08-26.csv"),
+            Some(CsvFileType::Ncu)
+        );
+        assert_eq!(
+            CsvFileType::detect_from_filename("NCU_EVENT_LOG_2026-08-26.csv"),
+            Some(CsvFileType::NcuEventLog)
+        );
+        assert_eq!(
+            CsvFileType::detect_from_filename("NCU_SENSORS_2026-08-26.csv"),
+            Some(CsvFileType::NcuSensors)
+        );
+        assert_eq!(
+            CsvFileType::detect_from_filename("HSU_230_2026-08-26.csv"),
+            Some(CsvFileType::Hsu {
+                hsu_id: "HSU_230".to_string()
+            })
+        );
+        assert_eq!(
+            CsvFileType::detect_from_filename("TCU_001_2026-08-26.csv"),
+            Some(CsvFileType::Tcu {
+                tcu_id: "TCU_001".to_string()
+            })
+        );
+    }
 }

@@ -14,6 +14,12 @@ pub enum CsvError {
     #[error("Error al parsear número '{0}': {1}")]
     NumberParse(String, String),
 
+    #[error("Columna obligatoria faltante: {0}")]
+    MissingColumn(String),
+
+    #[error("Valor booleano inválido: '{0}'")]
+    InvalidBoolean(String),
+
     #[error("Línea de log de eventos no válida: '{0}'")]
     InvalidEventLogLine(String),
 

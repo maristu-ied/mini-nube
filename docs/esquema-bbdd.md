@@ -121,6 +121,13 @@ Antes de ingestar un fichero se calcula su hash MD5 y se compara con el de la ú
 - Si el hash difiere, se reingesta actualizando (INSERT OR REPLACE) las filas existentes.
 
 
+## Validación de los CSV de origen
+
+- Los CSV de NCU, sensores y TCU deben incluir todas las columnas esperadas, incluso las correspondientes a valores opcionales; una columna ausente produce un error con su nombre.
+- Los campos booleanos admiten `true`, `verdadero` y `1` como verdadero, y `false`, `falso` y `0` como falso. Se ignoran las mayúsculas y los espacios de los extremos. Los valores vacíos o no reconocidos producen un error con el valor inválido. Esta regla no cambia los argumentos booleanos de la CLI.
+- En el log de eventos se ignoran las líneas vacías. Una línea no vacía sin el separador `;` produce un error; los separadores posteriores forman parte del texto del evento.
+- Los errores de validación interrumpen la lectura y se propagan a la ingesta. La creación del dispositivo puede haber ocurrido antes de detectar el error.
+
 ## Índices
 
 Todas las tablas de datos tienen un índice único `(dispositivo_id, timestamp)` para consultas eficientes por dispositivo y rango temporal, y para evitar duplicados en la ingesta. `ncu_event_log` usa `(dispositivo_id, timestamp, evento)` ya que puede haber varios eventos en el mismo timestamp.

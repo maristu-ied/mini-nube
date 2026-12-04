@@ -1,0 +1,42 @@
+use std::process::Command;
+
+const DB_PATH: &str = "data/Poggiorsini/Poggiorsini.db";
+const FILE_PATH: &str = "data/Poggiorsini/PR6-1075-DIMAURO/2026-09-01/TCU_008_2026-09-01.csv";
+const PLANT_FOLDER: &str = "data/Poggiorsini/PR6-1075-DIMAURO";
+
+fn assert_default_paths(binary: &str, args: &[&str], paths: &[&str]) {
+    let output = Command::new(binary)
+        .args(args)
+        .arg("--help")
+        .output()
+        .expect("no se pudo ejecutar el comando");
+    assert!(output.status.success());
+    let help = String::from_utf8(output.stdout).unwrap();
+    for path in paths {
+        assert!(help.contains(&format!("[default: {path}]")), "{help}");
+    }
+    assert!(!help.contains("../data/"), "{help}");
+}
+
+#[test]
+fn ejecutables_individuales_usan_data_en_la_raiz() {
+    assert_default_paths(
+        env!("CARGO_BIN_EXE_main_ingest_file"),
+        &[],
+        &[DB_PATH, FILE_PATH],
+    );
+    assert_default_paths(
+        env!("CARGO_BIN_EXE_main_ingest_folder"),
+        &[],
+        &[DB_PATH, PLANT_FOLDER],
+    );
+    assert_default_paths(env!("CARGO_BIN_EXE_main_resume_db"), &[], &[DB_PATH]);
+}
+
+#[test]
+fn cli_unificado_usa_data_en_la_raiz() {
+    let binary = env!("CARGO_BIN_EXE_mini-nube");
+    assert_default_paths(binary, &["ingest-file"], &[DB_PATH, FILE_PATH]);
+    assert_default_paths(binary, &["ingest-folder"], &[DB_PATH, PLANT_FOLDER]);
+    assert_default_paths(binary, &["resume-db"], &[DB_PATH]);
+}

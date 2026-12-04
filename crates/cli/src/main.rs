@@ -22,7 +22,7 @@ enum Commands {
     /// Ingesta un único fichero CSV en la base de datos
     IngestFile {
         /// Ruta de la base de datos SQLite
-        #[arg(long, default_value = "../data/Poggiorsini/Poggiorsini.db")]
+        #[arg(long, default_value = "data/Poggiorsini/Poggiorsini.db")]
         db_path: PathBuf,
 
         /// Identificador de la NCU
@@ -30,14 +30,14 @@ enum Commands {
         ncu_id: String,
 
         /// Ruta del fichero CSV que se va a ingestar
-        #[arg(long, default_value = "../data/Poggiorsini/PR6-1075-DIMAURO/2026-09-01/TCU_008_2026-09-01.csv")]
+        #[arg(long, default_value = "data/Poggiorsini/PR6-1075-DIMAURO/2026-09-01/TCU_008_2026-09-01.csv")]
         file_path: PathBuf,
     },
 
     /// Ingesta todos los CSV de una carpeta en la base de datos
     IngestFolder {
         /// Ruta de la base de datos SQLite
-        #[arg(long, default_value = "../data/Poggiorsini/Poggiorsini.db")]
+        #[arg(long, default_value = "data/Poggiorsini/Poggiorsini.db")]
         db_path: PathBuf,
 
         /// Identificador de la NCU
@@ -45,7 +45,7 @@ enum Commands {
         ncu_id: String,
 
         /// Carpeta que contiene los CSV de la planta
-        #[arg(long, default_value = "../data/Poggiorsini/PR6-1075-DIMAURO")]
+        #[arg(long, default_value = "data/Poggiorsini/PR6-1075-DIMAURO")]
         plant_folder: PathBuf,
 
         /// Omite los ficheros ya registrados en la tabla de ingesta
@@ -62,7 +62,7 @@ enum Commands {
     /// Muestra el resumen de tablas y número de filas en la base de datos
     ResumeDb {
         /// Ruta de la base de datos SQLite
-        #[arg(long, default_value = "../data/Poggiorsini/Poggiorsini.db")]
+        #[arg(long, default_value = "data/Poggiorsini/Poggiorsini.db")]
         db_path: PathBuf,
     },
 }

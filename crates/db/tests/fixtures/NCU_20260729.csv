@@ -1,0 +1,3 @@
+datetime;mqtt_online;gw1_online;gw2_online;ups_power_ok;ups_battery_low;stop_button;bluetooth_enabled
+2026-07-29 00:00:00;false;true;false;true;false;false;true
+2026-07-29 00:01:00;true;true;true;true;false;false;false

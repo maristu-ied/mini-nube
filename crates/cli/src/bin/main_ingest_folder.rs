@@ -9,7 +9,7 @@ use mini_nube_db::{conectar, inicializar, ingestar_directorio};
 #[command(author, version, about = "Inicializa la base de datos e ingesta todos los CSV de una carpeta", long_about = None)]
 struct Args {
     /// Ruta de la base de datos SQLite.
-    #[arg(long, default_value = "../data/Poggiorsini/Poggiorsini.db")]
+    #[arg(long, default_value = "data/Poggiorsini/Poggiorsini.db")]
     db_path: PathBuf,
 
     /// Identificador de la NCU.
@@ -17,7 +17,7 @@ struct Args {
     ncu_id: String,
 
     /// Carpeta que contiene los CSV de la planta.
-    #[arg(long, default_value = "../data/Poggiorsini/PR6-1075-DIMAURO")]
+    #[arg(long, default_value = "data/Poggiorsini/PR6-1075-DIMAURO")]
     plant_folder: PathBuf,
 
     /// Omite los ficheros ya registrados en la tabla de ingesta.

@@ -8,7 +8,7 @@ use mini_nube_db::{conectar, obtener_resumen_tablas};
 #[command(author, version, about = "Muestra el número de filas de cada tabla de la base de datos", long_about = None)]
 struct Args {
     /// Ruta de la base de datos SQLite.
-    #[arg(long, default_value = "../data/Poggiorsini/Poggiorsini.db")]
+    #[arg(long, default_value = "data/Poggiorsini/Poggiorsini.db")]
     db_path: PathBuf,
 }
 

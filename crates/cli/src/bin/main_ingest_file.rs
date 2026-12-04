@@ -8,7 +8,7 @@ use mini_nube_db::{conectar, inicializar, ingestar_fichero};
 #[command(author, version, about = "Inicializa la base de datos e ingesta un único fichero CSV", long_about = None)]
 struct Args {
     /// Ruta de la base de datos SQLite.
-    #[arg(long, default_value = "../data/Poggiorsini/Poggiorsini.db")]
+    #[arg(long, default_value = "data/Poggiorsini/Poggiorsini.db")]
     db_path: PathBuf,
 
     /// Identificador de la NCU.
@@ -18,7 +18,7 @@ struct Args {
     /// Ruta del fichero CSV que se va a ingestar.
     #[arg(
         long = "file-path",
-        default_value = "../data/Poggiorsini/PR6-1075-DIMAURO/2026-09-01/TCU_008_2026-09-01.csv"
+        default_value = "data/Poggiorsini/PR6-1075-DIMAURO/2026-09-01/TCU_008_2026-09-01.csv"
     )]
     singlefile_path: PathBuf,
 }

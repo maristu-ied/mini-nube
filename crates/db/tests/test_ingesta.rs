@@ -8,7 +8,7 @@ use tempfile::NamedTempFile;
 
 fn get_data_dir() -> PathBuf {
     let manifest_dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-    manifest_dir.join("../../../python/tests/data")
+    manifest_dir.join("tests/fixtures")
 }
 
 fn setup_db() -> Connection {

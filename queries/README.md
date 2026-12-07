@@ -38,6 +38,22 @@ Para filtrar por un dispositivo o por fechas, elimina el `--` inicial de las lí
 
 Las vistas de datos también se crean durante `initialize` y reflejan los datos insertados posteriormente sin recrearse. No convierten timestamps a fechas de texto ni duplican los datos originales. Consulta sus columnas en [las vistas de datos](../docs/esquema-bbdd.md#vistas-de-datos).
 
+## Rangos temporales de tablas completas
+
+Estos ejemplos consultan directamente cada tabla con columna `timestamp`, sin filtros por planta, NCU o dispositivo:
+
+| Archivo | Tabla |
+|---------|-------|
+| `select_rango_timestamp_datos_ncu.sql` | `datos_ncu` |
+| `select_rango_timestamp_datos_ncu_sensor.sql` | `datos_ncu_sensor` |
+| `select_rango_timestamp_datos_hsu.sql` | `datos_hsu` |
+| `select_rango_timestamp_datos_tcu.sql` | `datos_tcu` |
+| `select_rango_timestamp_ncu_event_log.sql` | `ncu_event_log` |
+
+Cada consulta devuelve una fila con `timestamp_minimo` y `timestamp_maximo` en Unix epoch, `timestamp_minimo_str` y `timestamp_maximo_str` como texto UTC en formato `YYYY-MM-DD HH:MM:SS`, y `diferencia_dias` con decimales. La diferencia se calcula dividiendo los segundos transcurridos entre `86400.0`; mide la separación entre los extremos, no el número de días con datos. Si la tabla está vacía, los cinco campos son `NULL`; si hay un solo timestamp, la diferencia es `0.0`.
+
+No se incluyen `dispositivos` ni `ingesta_log`, que no tienen una columna llamada `timestamp`.
+
 ## Auditoría de ingesta
 
 `select_ingesta_log.sql` es el ejemplo existente para consultar la auditoría. Consulta directamente `ingesta_log` y contiene valores de planta, NCU y fichero que puedes editar; no forma parte de los nuevos listados basados en vistas.

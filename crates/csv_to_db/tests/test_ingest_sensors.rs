@@ -39,7 +39,7 @@ fn test_ingesta_hsu() {
     let data_dir = get_data_dir();
     let csv_file = data_dir.join("HSU_230_20260729.csv");
 
-    let filas = ingest_hsu(&mut conn, &csv_file, NCU_ID, "HSU_230").unwrap();
+    let filas = ingest_hsu(&mut conn, &csv_file, "PLANT_A", NCU_ID, "HSU_230").unwrap();
     assert!(filas > 0);
 
     let count: i64 = conn
@@ -68,7 +68,7 @@ fn test_ingesta_ncu_sensor() {
     let data_dir = get_data_dir();
     let csv_file = data_dir.join("NCU_SENSORS_20260901.csv");
 
-    let filas = ingest_ncu_sensor(&mut conn, &csv_file, NCU_ID).unwrap();
+    let filas = ingest_ncu_sensor(&mut conn, &csv_file, "PLANT_A", NCU_ID).unwrap();
     assert!(filas > 0);
 
     let count: i64 = conn
@@ -95,12 +95,12 @@ fn test_doble_ingesta_hsu_no_duplica() {
     let data_dir = get_data_dir();
     let csv_file = data_dir.join("HSU_230_20260729.csv");
 
-    ingest_hsu(&mut conn, &csv_file, NCU_ID, "HSU_230").unwrap();
+    ingest_hsu(&mut conn, &csv_file, "PLANT_A", NCU_ID, "HSU_230").unwrap();
     let count1: i64 = conn
         .query_row("SELECT COUNT(*) FROM datos_hsu", [], |r| r.get(0))
         .unwrap();
 
-    ingest_hsu(&mut conn, &csv_file, NCU_ID, "HSU_230").unwrap();
+    ingest_hsu(&mut conn, &csv_file, "PLANT_A", NCU_ID, "HSU_230").unwrap();
     let count2: i64 = conn
         .query_row("SELECT COUNT(*) FROM datos_hsu", [], |r| r.get(0))
         .unwrap();
@@ -113,17 +113,17 @@ fn test_reingesta_hsu() {
     let mut conn = setup_db();
     let csv_file = get_data_dir().join("HSU_230_20260729.csv");
 
-    let filas = ingest_hsu(&mut conn, &csv_file, NCU_ID, "HSU_230").unwrap();
+    let filas = ingest_hsu(&mut conn, &csv_file, "PLANT_A", NCU_ID, "HSU_230").unwrap();
     assert!(filas > 0);
     assert_eq!(
-        ingest_hsu(&mut conn, &csv_file, NCU_ID, "HSU_230").unwrap(),
+        ingest_hsu(&mut conn, &csv_file, "PLANT_A", NCU_ID, "HSU_230").unwrap(),
         0
     );
 
     let (_dir, changed) = changed_copy("HSU_230_20260729.csv");
     let count1 = count(&conn, "datos_hsu");
     assert_eq!(
-        ingest_hsu(&mut conn, &changed, NCU_ID, "HSU_230").unwrap(),
+        ingest_hsu(&mut conn, &changed, "PLANT_A", NCU_ID, "HSU_230").unwrap(),
         filas
     );
     assert_eq!(count(&conn, "datos_hsu"), count1);
@@ -134,14 +134,17 @@ fn test_reingesta_ncu_sensor() {
     let mut conn = setup_db();
     let csv_file = get_data_dir().join("NCU_SENSORS_20260901.csv");
 
-    let filas = ingest_ncu_sensor(&mut conn, &csv_file, NCU_ID).unwrap();
+    let filas = ingest_ncu_sensor(&mut conn, &csv_file, "PLANT_A", NCU_ID).unwrap();
     assert!(filas > 0);
-    assert_eq!(ingest_ncu_sensor(&mut conn, &csv_file, NCU_ID).unwrap(), 0);
+    assert_eq!(
+        ingest_ncu_sensor(&mut conn, &csv_file, "PLANT_A", NCU_ID).unwrap(),
+        0
+    );
 
     let (_dir, changed) = changed_copy("NCU_SENSORS_20260901.csv");
     let count1 = count(&conn, "datos_ncu_sensor");
     assert_eq!(
-        ingest_ncu_sensor(&mut conn, &changed, NCU_ID).unwrap(),
+        ingest_ncu_sensor(&mut conn, &changed, "PLANT_A", NCU_ID).unwrap(),
         filas
     );
     assert_eq!(count(&conn, "datos_ncu_sensor"), count1);

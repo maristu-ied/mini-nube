@@ -16,7 +16,7 @@ fn ingest_ncu_wraps_csv_validation_errors() {
     let mut missing_column = NamedTempFile::new().unwrap();
     writeln!(missing_column, "datetime").unwrap();
     assert!(matches!(
-        ingest_ncu(&mut conn, missing_column.path(), "NCU_TEST"),
+        ingest_ncu(&mut conn, missing_column.path(), "PLANT_A", "NCU_TEST"),
         Err(IngestError::Csv(CsvError::MissingColumn(name))) if name == "mqtt_online"
     ));
 
@@ -28,7 +28,7 @@ fn ingest_ncu_wraps_csv_validation_errors() {
     )
     .unwrap();
     assert!(matches!(
-        ingest_ncu(&mut conn, invalid_boolean.path(), "NCU_TEST"),
+        ingest_ncu(&mut conn, invalid_boolean.path(), "PLANT_A", "NCU_TEST"),
         Err(IngestError::Csv(CsvError::InvalidBoolean(value))) if value == "quizás"
     ));
 }
@@ -41,22 +41,34 @@ fn ingest_other_types_wrap_csv_validation_errors() {
     let mut missing_column = NamedTempFile::new().unwrap();
     writeln!(missing_column, "datetime").unwrap();
     assert!(matches!(
-        ingest_hsu(&mut conn, missing_column.path(), "NCU_TEST", "HSU_1"),
+        ingest_hsu(
+            &mut conn,
+            missing_column.path(),
+            "PLANT_A",
+            "NCU_TEST",
+            "HSU_1"
+        ),
         Err(IngestError::Csv(CsvError::MissingColumn(_)))
     ));
     assert!(matches!(
-        ingest_ncu_sensor(&mut conn, missing_column.path(), "NCU_TEST"),
+        ingest_ncu_sensor(&mut conn, missing_column.path(), "PLANT_A", "NCU_TEST"),
         Err(IngestError::Csv(CsvError::MissingColumn(_)))
     ));
     assert!(matches!(
-        ingest_tcu(&mut conn, missing_column.path(), "NCU_TEST", "TCU_1"),
+        ingest_tcu(
+            &mut conn,
+            missing_column.path(),
+            "PLANT_A",
+            "NCU_TEST",
+            "TCU_1"
+        ),
         Err(IngestError::Csv(CsvError::MissingColumn(_)))
     ));
 
     let mut invalid_event = NamedTempFile::new().unwrap();
     writeln!(invalid_event, "evento sin separador").unwrap();
     assert!(matches!(
-        ingest_event_log(&mut conn, invalid_event.path(), "NCU_TEST"),
+        ingest_event_log(&mut conn, invalid_event.path(), "PLANT_A", "NCU_TEST"),
         Err(IngestError::Csv(CsvError::InvalidEventLogLine(line))) if line == "evento sin separador"
     ));
 }

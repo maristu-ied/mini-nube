@@ -12,6 +12,10 @@ struct Args {
     #[arg(long, default_value = "data/Poggiorsini/Poggiorsini.db")]
     db_path: PathBuf,
 
+    /// Identificador de la planta.
+    #[arg(long)]
+    plant_id: String,
+
     /// Identificador de la NCU.
     #[arg(long, default_value = "PR6-1075-DIMAURO")]
     ncu_id: String,
@@ -28,7 +32,12 @@ fn main() -> Result<()> {
     let args = Args::parse();
     let mut conn = connect(&args.db_path)?;
     initialize(&conn)?;
-    let count = ingest_file(&mut conn, &args.singlefile_path, &args.ncu_id)?;
+    let count = ingest_file(
+        &mut conn,
+        &args.singlefile_path,
+        &args.plant_id,
+        &args.ncu_id,
+    )?;
     println!(
         "Ingestado '{}': {} filas procesadas.",
         args.singlefile_path.display(),

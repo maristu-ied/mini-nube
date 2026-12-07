@@ -77,19 +77,53 @@ fn test_crear_indices_unique() {
 #[test]
 fn test_dispositivo_unico() {
     let conn = setup_db();
-    let id1 = get_or_create_device(&conn, "NCU_001", "HSU", "HSU_230").unwrap();
-    let id2 = get_or_create_device(&conn, "NCU_001", "HSU", "HSU_230").unwrap();
+    let id1 = get_or_create_device(&conn, "PLANT_A", "NCU_001", "HSU", "HSU_230").unwrap();
+    let id2 = get_or_create_device(&conn, "PLANT_A", "NCU_001", "HSU", "HSU_230").unwrap();
     assert_eq!(id1, id2);
 }
 
 #[test]
 fn test_dispositivos_distintos() {
     let conn = setup_db();
-    let id1 = get_or_create_device(&conn, "NCU_001", "HSU", "HSU_230").unwrap();
-    let id2 = get_or_create_device(&conn, "NCU_001", "TCU", "TCU_001").unwrap();
-    let id3 = get_or_create_device(&conn, "NCU_002", "HSU", "HSU_230").unwrap();
+    let id1 = get_or_create_device(&conn, "PLANT_A", "NCU_001", "HSU", "HSU_230").unwrap();
+    let id2 = get_or_create_device(&conn, "PLANT_A", "NCU_001", "TCU", "TCU_001").unwrap();
+    let id3 = get_or_create_device(&conn, "PLANT_A", "NCU_002", "HSU", "HSU_230").unwrap();
     assert_ne!(id1, id2);
     assert_ne!(id1, id3);
+}
+
+#[test]
+fn test_esquema_sin_plant_id_rechazado_sin_modificar() {
+    for table in ["dispositivos", "ingesta_log"] {
+        let conn = Connection::open_in_memory().unwrap();
+        conn.execute(&format!("CREATE TABLE {table} (id INTEGER)"), [])
+            .unwrap();
+
+        let error = initialize(&conn).unwrap_err().to_string();
+        assert!(error.contains(table), "{error}");
+        assert!(error.contains("plant_id"), "{error}");
+        let tables: i64 = conn
+            .query_row(
+                "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table'",
+                [],
+                |r| r.get(0),
+            )
+            .unwrap();
+        assert_eq!(tables, 1);
+    }
+}
+
+#[test]
+fn test_connect_rechaza_esquema_sin_plant_id() {
+    let tmp = NamedTempFile::new().unwrap();
+    let conn = Connection::open(tmp.path()).unwrap();
+    conn.execute("CREATE TABLE dispositivos (id INTEGER)", [])
+        .unwrap();
+    drop(conn);
+
+    let error = connect(tmp.path()).unwrap_err().to_string();
+    assert!(error.contains("dispositivos"));
+    assert!(error.contains("plant_id"));
 }
 
 #[test]

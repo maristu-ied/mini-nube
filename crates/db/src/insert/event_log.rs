@@ -12,12 +12,13 @@ use crate::tables::DataTable;
 /// Inserta los eventos de un fichero en `ncu_event_log` y registra la ingesta.
 pub fn insert_event_log_records(
     conn: &mut Connection,
+    plant_id: &str,
     ncu_id: &str,
     file_name: &str,
     hash: &str,
     records: &[EventLogRecord],
 ) -> Result<usize, DbError> {
-    let device_row_id = get_or_create_device(conn, ncu_id, "NCU", ncu_id)?;
+    let device_row_id = get_or_create_device(conn, plant_id, ncu_id, "NCU", ncu_id)?;
     if records.is_empty() {
         return Ok(0);
     }
@@ -50,6 +51,7 @@ pub fn insert_event_log_records(
     log_ingestion(
         conn,
         &IngestionLogEntry {
+            plant_id,
             ncu_id,
             file_name,
             data_type: DataTable::NcuEventLog.table_name(),

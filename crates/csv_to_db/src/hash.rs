@@ -22,6 +22,7 @@ pub(crate) struct PendingFile {
 pub(crate) fn pending_file(
     conn: &Connection,
     path: &Path,
+    plant_id: &str,
     ncu_id: &str,
     table: DataTable,
     force: bool,
@@ -34,7 +35,7 @@ pub(crate) fn pending_file(
 
     let hash = file_hash(path)?;
     if !force
-        && get_last_hash(conn, ncu_id, &file_name, table.table_name())?.as_deref()
+        && get_last_hash(conn, plant_id, ncu_id, &file_name, table.table_name())?.as_deref()
             == Some(hash.as_str())
     {
         return Ok(None);

@@ -13,25 +13,28 @@ const TABLE: DataTable = DataTable::Ncu;
 pub fn ingest_ncu(
     conn: &mut Connection,
     csv_path: impl AsRef<Path>,
+    plant_id: &str,
     ncu_id: &str,
 ) -> Result<usize, IngestError> {
-    ingest_ncu_internal(conn, csv_path, ncu_id, false)
+    ingest_ncu_internal(conn, csv_path, plant_id, ncu_id, false)
 }
 
 pub(crate) fn ingest_ncu_internal(
     conn: &mut Connection,
     csv_path: impl AsRef<Path>,
+    plant_id: &str,
     ncu_id: &str,
     force: bool,
 ) -> Result<usize, IngestError> {
     let path = csv_path.as_ref();
-    let Some(file) = pending_file(conn, path, ncu_id, TABLE, force)? else {
+    let Some(file) = pending_file(conn, path, plant_id, ncu_id, TABLE, force)? else {
         return Ok(0);
     };
 
     let records = read_ncu_csv(path)?;
     Ok(insert_ncu_records(
         conn,
+        plant_id,
         ncu_id,
         &file.file_name,
         &file.hash,
@@ -74,10 +77,10 @@ mod tests {
         let mut conn = Connection::open_in_memory().unwrap();
         initialize(&conn).unwrap();
 
-        assert_eq!(ingest_ncu(&mut conn, &path, "NCU_1").unwrap(), 1);
-        assert_eq!(ingest_ncu(&mut conn, &path, "NCU_1").unwrap(), 0);
+        assert_eq!(ingest_ncu(&mut conn, &path, "PLANT_A", "NCU_1").unwrap(), 1);
+        assert_eq!(ingest_ncu(&mut conn, &path, "PLANT_A", "NCU_1").unwrap(), 0);
         assert_eq!(
-            ingest_ncu_internal(&mut conn, &path, "NCU_1", true).unwrap(),
+            ingest_ncu_internal(&mut conn, &path, "PLANT_A", "NCU_1", true).unwrap(),
             1
         );
         assert_eq!(count_rows(&conn), 1);
@@ -93,7 +96,7 @@ mod tests {
             &dir,
             &["2026-07-29 00:00:00;false;true;false;true;false;false;true"],
         );
-        ingest_ncu(&mut conn, &path, "NCU_1").unwrap();
+        ingest_ncu(&mut conn, &path, "PLANT_A", "NCU_1").unwrap();
 
         let path = write_csv(
             &dir,
@@ -102,7 +105,7 @@ mod tests {
                 "2026-07-29 00:01:00;true;true;false;true;false;false;true",
             ],
         );
-        assert_eq!(ingest_ncu(&mut conn, &path, "NCU_1").unwrap(), 2);
+        assert_eq!(ingest_ncu(&mut conn, &path, "PLANT_A", "NCU_1").unwrap(), 2);
 
         assert_eq!(count_rows(&conn), 2);
         let mqtt: i32 = conn

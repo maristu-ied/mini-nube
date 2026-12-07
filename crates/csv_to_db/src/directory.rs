@@ -10,6 +10,7 @@ use crate::file::ingest_file_internal;
 pub fn ingest_directory(
     conn: &mut Connection,
     plant_folder: impl AsRef<Path>,
+    plant_id: &str,
     ncu_id: &str,
     skip_files_already_inserted: bool,
 ) -> Result<usize, IngestError> {
@@ -36,7 +37,7 @@ pub fn ingest_directory(
 
     for csv_path in csv_files {
         // el hash del fichero decide si se omite o se reingesta; force lo ignora
-        total_rows += ingest_file_internal(conn, &csv_path, ncu_id, force)?;
+        total_rows += ingest_file_internal(conn, &csv_path, plant_id, ncu_id, force)?;
     }
 
     Ok(total_rows)

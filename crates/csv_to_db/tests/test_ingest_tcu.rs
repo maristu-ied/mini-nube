@@ -39,7 +39,7 @@ fn test_ingesta_tcu() {
     let data_dir = get_data_dir();
     let csv_file = data_dir.join("TCU_001_20260729.csv");
 
-    let filas = ingest_tcu(&mut conn, &csv_file, NCU_ID, "TCU_001").unwrap();
+    let filas = ingest_tcu(&mut conn, &csv_file, "PLANT_A", NCU_ID, "TCU_001").unwrap();
     assert!(filas > 0);
 
     let count: i64 = conn
@@ -77,12 +77,12 @@ fn test_doble_ingesta_tcu_no_duplica() {
     let data_dir = get_data_dir();
     let csv_file = data_dir.join("TCU_001_20260729.csv");
 
-    ingest_tcu(&mut conn, &csv_file, NCU_ID, "TCU_001").unwrap();
+    ingest_tcu(&mut conn, &csv_file, "PLANT_A", NCU_ID, "TCU_001").unwrap();
     let count1: i64 = conn
         .query_row("SELECT COUNT(*) FROM datos_tcu", [], |r| r.get(0))
         .unwrap();
 
-    ingest_tcu(&mut conn, &csv_file, NCU_ID, "TCU_001").unwrap();
+    ingest_tcu(&mut conn, &csv_file, "PLANT_A", NCU_ID, "TCU_001").unwrap();
     let count2: i64 = conn
         .query_row("SELECT COUNT(*) FROM datos_tcu", [], |r| r.get(0))
         .unwrap();
@@ -95,17 +95,17 @@ fn test_reingesta_tcu() {
     let mut conn = setup_db();
     let csv_file = get_data_dir().join("TCU_001_20260729.csv");
 
-    let filas = ingest_tcu(&mut conn, &csv_file, NCU_ID, "TCU_001").unwrap();
+    let filas = ingest_tcu(&mut conn, &csv_file, "PLANT_A", NCU_ID, "TCU_001").unwrap();
     assert!(filas > 0);
     assert_eq!(
-        ingest_tcu(&mut conn, &csv_file, NCU_ID, "TCU_001").unwrap(),
+        ingest_tcu(&mut conn, &csv_file, "PLANT_A", NCU_ID, "TCU_001").unwrap(),
         0
     );
 
     let (_dir, changed) = changed_copy("TCU_001_20260729.csv");
     let count1 = count(&conn, "datos_tcu");
     assert_eq!(
-        ingest_tcu(&mut conn, &changed, NCU_ID, "TCU_001").unwrap(),
+        ingest_tcu(&mut conn, &changed, "PLANT_A", NCU_ID, "TCU_001").unwrap(),
         filas
     );
     assert_eq!(count(&conn, "datos_tcu"), count1);

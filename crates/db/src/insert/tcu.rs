@@ -10,13 +10,14 @@ use crate::tables::DataTable;
 /// Inserta los registros TCU de un fichero en `datos_tcu` y registra la ingesta.
 pub fn insert_tcu_records(
     conn: &mut Connection,
+    plant_id: &str,
     ncu_id: &str,
     tcu_id: &str,
     file_name: &str,
     hash: &str,
     records: &[TcuRecord],
 ) -> Result<usize, DbError> {
-    let device_row_id = get_or_create_device(conn, ncu_id, "TCU", tcu_id)?;
+    let device_row_id = get_or_create_device(conn, plant_id, ncu_id, "TCU", tcu_id)?;
     if records.is_empty() {
         return Ok(0);
     }
@@ -86,6 +87,7 @@ pub fn insert_tcu_records(
     log_ingestion(
         conn,
         &IngestionLogEntry {
+            plant_id,
             ncu_id,
             file_name,
             data_type: DataTable::Tcu.table_name(),

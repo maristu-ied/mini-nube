@@ -22,7 +22,7 @@ fn test_ingesta_ncu() {
     let mut conn = setup_db();
     let csv_file = get_data_dir().join("NCU_20260729.csv");
 
-    let filas = ingest_ncu(&mut conn, &csv_file, NCU_ID).unwrap();
+    let filas = ingest_ncu(&mut conn, &csv_file, "PLANT_A", NCU_ID).unwrap();
     assert!(filas > 0);
 
     let count: i64 = conn
@@ -49,7 +49,7 @@ fn test_registro_ingesta() {
     let mut conn = setup_db();
     let csv_file = get_data_dir().join("NCU_20260729.csv");
 
-    ingest_ncu(&mut conn, &csv_file, NCU_ID).unwrap();
+    ingest_ncu(&mut conn, &csv_file, "PLANT_A", NCU_ID).unwrap();
 
     let (ncu_id, tipo_datos, filas_ins, ts_inicio, ts_fin): (
         String,
@@ -77,8 +77,8 @@ fn test_multiples_ncus() {
     let mut conn = setup_db();
     let csv_file = get_data_dir().join("NCU_20260729.csv");
 
-    ingest_ncu(&mut conn, &csv_file, "NCU_A").unwrap();
-    ingest_ncu(&mut conn, &csv_file, "NCU_B").unwrap();
+    ingest_ncu(&mut conn, &csv_file, "PLANT_A", "NCU_A").unwrap();
+    ingest_ncu(&mut conn, &csv_file, "PLANT_A", "NCU_B").unwrap();
 
     let count: i64 = conn
         .query_row("SELECT COUNT(DISTINCT ncu_id) FROM dispositivos", [], |r| {
@@ -109,12 +109,12 @@ fn test_doble_ingesta_ncu_no_duplica() {
     let mut conn = setup_db();
     let csv_file = get_data_dir().join("NCU_20260729.csv");
 
-    ingest_ncu(&mut conn, &csv_file, NCU_ID).unwrap();
+    ingest_ncu(&mut conn, &csv_file, "PLANT_A", NCU_ID).unwrap();
     let count1: i64 = conn
         .query_row("SELECT COUNT(*) FROM datos_ncu", [], |r| r.get(0))
         .unwrap();
 
-    ingest_ncu(&mut conn, &csv_file, NCU_ID).unwrap();
+    ingest_ncu(&mut conn, &csv_file, "PLANT_A", NCU_ID).unwrap();
     let count2: i64 = conn
         .query_row("SELECT COUNT(*) FROM datos_ncu", [], |r| r.get(0))
         .unwrap();

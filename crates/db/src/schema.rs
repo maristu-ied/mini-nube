@@ -5,13 +5,14 @@ use crate::error::DbError;
 pub const SQL_CREATE_DISPOSITIVOS: &str = r#"
 CREATE TABLE IF NOT EXISTS dispositivos (
     id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    plant_id        TEXT    NOT NULL,
     ncu_id          TEXT    NOT NULL,
     tipo            TEXT    NOT NULL CHECK (tipo IN ('NCU', 'HSU', 'TCU')),
     device_id       TEXT    NOT NULL,
     descripcion     TEXT,
     created_at      INTEGER NOT NULL DEFAULT (unixepoch('now')),
 
-    UNIQUE (ncu_id, tipo, device_id)
+    UNIQUE (plant_id, ncu_id, tipo, device_id)
 );
 "#;
 
@@ -139,6 +140,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_ncu_event_log_ts
 pub const SQL_CREATE_INGESTA_LOG: &str = r#"
 CREATE TABLE IF NOT EXISTS ingesta_log (
     id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    plant_id        TEXT    NOT NULL,
     ncu_id          TEXT    NOT NULL,
     fichero         TEXT    NOT NULL,
     tipo_datos      TEXT    NOT NULL,
@@ -167,8 +169,25 @@ pub const ALL_CREATE_STATEMENTS: &[&str] = &[
     SQL_CREATE_INGESTA_LOG,
 ];
 
+/// Comprueba las tablas existentes antes de crear o modificar el esquema.
+pub(crate) fn validate_plant_id(conn: &Connection) -> Result<(), DbError> {
+    for table in ["dispositivos", "ingesta_log"] {
+        let exists = conn
+            .prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?")?
+            .exists([table])?;
+        let has_plant_id = conn
+            .prepare("SELECT 1 FROM pragma_table_info(?) WHERE name = 'plant_id'")?
+            .exists([table])?;
+        if exists && !has_plant_id {
+            return Err(DbError::MissingPlantId(table.to_owned()));
+        }
+    }
+    Ok(())
+}
+
 /// Crea todas las tablas e índices si no existen.
 pub fn initialize(conn: &Connection) -> Result<(), DbError> {
+    validate_plant_id(conn)?;
     for sql in ALL_CREATE_STATEMENTS {
         conn.execute(sql, [])?;
     }

@@ -8,7 +8,7 @@ NCU (Network Control Unit)
 └── TCU (Tracker Control Unit)
 ```
 
-Una BD SQLite única puede contener datos de múltiples NCUs. El `ncu_id` se pasa como parámetro en la ingesta.
+Una BD SQLite única puede contener datos de múltiples plantas y NCUs. `plant_id` y `ncu_id` se pasan como parámetros en la ingesta; el mismo `ncu_id` puede existir en distintas plantas.
 
 ## Tablas
 
@@ -17,13 +17,14 @@ Una BD SQLite única puede contener datos de múltiples NCUs. El `ncu_id` se pas
 | Columna     | Tipo    | Descripción                    |
 |-------------|---------|--------------------------------|
 | id          | INTEGER | PK autoincremental             |
+| plant_id    | TEXT    | Identificador de la planta     |
 | ncu_id      | TEXT    | Identificador de la NCU        |
 | tipo        | TEXT    | `'NCU'`, `'HSU'` o `'TCU'`    |
 | device_id   | TEXT    | Identificador del dispositivo  |
 | descripcion | TEXT    | Opcional                       |
 | created_at  | INTEGER | Unix epoch (segundos) UTC      |
 
-Restricción: `UNIQUE(ncu_id, tipo, device_id)`
+Restricción: `UNIQUE(plant_id, ncu_id, tipo, device_id)`
 
 ### `datos_ncu` (estado general NCU)
 
@@ -104,6 +105,7 @@ Nota: el CSV de origen no tiene cabecera, formato `timestamp;evento`.
 
 | Columna          | Tipo    | Descripción                    |
 |------------------|---------|--------------------------------|
+| plant_id         | TEXT    | Planta de origen               |
 | ncu_id           | TEXT    | NCU de origen                  |
 | fichero          | TEXT    | Nombre del fichero CSV         |
 | tipo_datos       | TEXT    | Tabla destino                  |
@@ -115,7 +117,7 @@ Nota: el CSV de origen no tiene cabecera, formato `timestamp;evento`.
 | ingested_at      | INTEGER | Momento de la ingesta (epoch UTC)    |
 | hash             | TEXT    | Hash MD5 del contenido del fichero   |
 
-Antes de ingestar un fichero se calcula su hash MD5 y se compara con el de la última ingesta registrada para ese mismo `ncu_id` + `fichero` + `tipo_datos`:
+Antes de ingestar un fichero se calcula su hash MD5 y se compara con el de la última ingesta registrada para ese mismo `plant_id` + `ncu_id` + `fichero` + `tipo_datos`:
 - Si coincide, el fichero se omite (no ha cambiado).
 - Si no hay ingesta previa, se ingesta normalmente.
 - Si el hash difiere, se reingesta actualizando (INSERT OR REPLACE) las filas existentes.
@@ -139,5 +141,6 @@ Todas las tablas de datos tienen un índice único `(dispositivo_id, timestamp)`
 - **Foreign keys**: activadas para integridad referencial
 - **Booleanos**: almacenados como INTEGER (0/1)
 - **Un solo fichero .db**: sin particionado mensual por ahora
-- **`ncu_id` como parámetro**: se pasa al ingestar, no viene en los CSV
+- **Identificadores como parámetros**: `plant_id` es obligatorio en las CLI de ingesta; `plant_id` y `ncu_id` no vienen en los CSV.
+- **Esquema anterior**: si existe `dispositivos` o `ingesta_log` sin `plant_id`, la apertura o inicialización falla; no se migran bases de datos antiguas.
 - **NCU_SENSORS y HSU**: mismas columnas, tablas separadas por claridad semántica

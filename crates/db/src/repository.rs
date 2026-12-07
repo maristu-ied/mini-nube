@@ -5,15 +5,16 @@ use crate::error::DbError;
 /// Devuelve el id del dispositivo, creándolo si no existe.
 pub fn get_or_create_device(
     conn: &Connection,
+    plant_id: &str,
     ncu_id: &str,
     tipo: &str,
     device_id: &str,
 ) -> Result<i64, DbError> {
     let mut stmt = conn.prepare_cached(
-        "SELECT id FROM dispositivos WHERE ncu_id = ? AND tipo = ? AND device_id = ?",
+        "SELECT id FROM dispositivos WHERE plant_id = ? AND ncu_id = ? AND tipo = ? AND device_id = ?",
     )?;
     let row: Option<i64> = stmt
-        .query_row(params![ncu_id, tipo, device_id], |r| r.get(0))
+        .query_row(params![plant_id, ncu_id, tipo, device_id], |r| r.get(0))
         .optional()?;
 
     if let Some(id) = row {
@@ -21,8 +22,8 @@ pub fn get_or_create_device(
     }
 
     conn.execute(
-        "INSERT INTO dispositivos (ncu_id, tipo, device_id) VALUES (?, ?, ?)",
-        params![ncu_id, tipo, device_id],
+        "INSERT INTO dispositivos (plant_id, ncu_id, tipo, device_id) VALUES (?, ?, ?, ?)",
+        params![plant_id, ncu_id, tipo, device_id],
     )?;
     Ok(conn.last_insert_rowid())
 }
@@ -91,6 +92,7 @@ pub fn count_existing_events(
 /// Datos de una ingesta a registrar en `ingesta_log`.
 #[derive(Debug, Clone, Copy)]
 pub struct IngestionLogEntry<'a> {
+    pub plant_id: &'a str,
     pub ncu_id: &'a str,
     pub file_name: &'a str,
     pub data_type: &'a str,
@@ -106,11 +108,12 @@ pub fn log_ingestion(conn: &Connection, entry: &IngestionLogEntry) -> Result<(),
     conn.execute(
         r#"
         INSERT OR REPLACE INTO ingesta_log
-           (ncu_id, fichero, tipo_datos, filas_insertadas, filas_nuevas, filas_actualizadas,
+           (plant_id, ncu_id, fichero, tipo_datos, filas_insertadas, filas_nuevas, filas_actualizadas,
             timestamp_inicio, timestamp_fin, hash)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         "#,
         params![
+            entry.plant_id,
             entry.ncu_id,
             entry.file_name,
             entry.data_type,
@@ -128,6 +131,7 @@ pub fn log_ingestion(conn: &Connection, entry: &IngestionLogEntry) -> Result<(),
 /// Devuelve el hash de la última ingesta registrada para ese fichero, si existe.
 pub fn get_last_hash(
     conn: &Connection,
+    plant_id: &str,
     ncu_id: &str,
     file_name: &str,
     data_type: &str,
@@ -135,12 +139,14 @@ pub fn get_last_hash(
     let mut stmt = conn.prepare_cached(
         r#"
         SELECT hash FROM ingesta_log
-        WHERE ncu_id = ? AND fichero = ? AND tipo_datos = ?
+        WHERE plant_id = ? AND ncu_id = ? AND fichero = ? AND tipo_datos = ?
         ORDER BY id DESC LIMIT 1
         "#,
     )?;
     let hash: Option<Option<String>> = stmt
-        .query_row(params![ncu_id, file_name, data_type], |r| r.get(0))
+        .query_row(params![plant_id, ncu_id, file_name, data_type], |r| {
+            r.get(0)
+        })
         .optional()?;
     Ok(hash.flatten())
 }

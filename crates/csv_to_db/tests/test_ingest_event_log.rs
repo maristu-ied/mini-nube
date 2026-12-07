@@ -39,7 +39,7 @@ fn test_ingesta_event_log() {
     let data_dir = get_data_dir();
     let csv_file = data_dir.join("NCU_EVENT_LOG_20260729.csv");
 
-    let filas = ingest_event_log(&mut conn, &csv_file, NCU_ID).unwrap();
+    let filas = ingest_event_log(&mut conn, &csv_file, "PLANT_A", NCU_ID).unwrap();
     assert!(filas > 0);
 
     let count: i64 = conn
@@ -65,14 +65,17 @@ fn test_reingesta_event_log() {
     let mut conn = setup_db();
     let csv_file = get_data_dir().join("NCU_EVENT_LOG_20260729.csv");
 
-    let filas = ingest_event_log(&mut conn, &csv_file, NCU_ID).unwrap();
+    let filas = ingest_event_log(&mut conn, &csv_file, "PLANT_A", NCU_ID).unwrap();
     assert!(filas > 0);
-    assert_eq!(ingest_event_log(&mut conn, &csv_file, NCU_ID).unwrap(), 0);
+    assert_eq!(
+        ingest_event_log(&mut conn, &csv_file, "PLANT_A", NCU_ID).unwrap(),
+        0
+    );
 
     let (_dir, changed) = changed_copy("NCU_EVENT_LOG_20260729.csv");
     let count1 = count(&conn, "ncu_event_log");
     assert_eq!(
-        ingest_event_log(&mut conn, &changed, NCU_ID).unwrap(),
+        ingest_event_log(&mut conn, &changed, "PLANT_A", NCU_ID).unwrap(),
         filas
     );
     assert_eq!(count(&conn, "ncu_event_log"), count1);

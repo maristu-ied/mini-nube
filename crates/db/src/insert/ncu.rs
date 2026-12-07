@@ -12,12 +12,13 @@ use crate::tables::DataTable;
 /// Devuelve el número de registros recibidos; si no hay ninguno no inserta ni registra nada.
 pub fn insert_ncu_records(
     conn: &mut Connection,
+    plant_id: &str,
     ncu_id: &str,
     file_name: &str,
     hash: &str,
     records: &[NcuRecord],
 ) -> Result<usize, DbError> {
-    let device_row_id = get_or_create_device(conn, ncu_id, "NCU", ncu_id)?;
+    let device_row_id = get_or_create_device(conn, plant_id, ncu_id, "NCU", ncu_id)?;
     if records.is_empty() {
         return Ok(0);
     }
@@ -64,6 +65,7 @@ pub fn insert_ncu_records(
     log_ingestion(
         conn,
         &IngestionLogEntry {
+            plant_id,
             ncu_id,
             file_name,
             data_type: DataTable::Ncu.table_name(),

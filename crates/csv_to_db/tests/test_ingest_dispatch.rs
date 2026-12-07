@@ -50,7 +50,7 @@ fn test_ingest_file_dispatches_by_prefix() {
     let data_dir = get_data_dir();
 
     for fixture in FIXTURES {
-        let rows = ingest_file(&mut conn, data_dir.join(fixture), NCU_ID).unwrap();
+        let rows = ingest_file(&mut conn, data_dir.join(fixture), "PLANT_A", NCU_ID).unwrap();
         assert!(rows > 0, "{fixture}");
     }
     for table in DATA_TABLES {
@@ -72,13 +72,54 @@ fn test_ingest_file_dispatches_by_prefix() {
 }
 
 #[test]
+fn test_same_ncu_and_files_are_isolated_by_plant() {
+    let mut conn = setup_db();
+    let data_dir = get_data_dir();
+
+    for fixture in FIXTURES {
+        let path = data_dir.join(fixture);
+        let first = ingest_file(&mut conn, &path, "PLANT_A", NCU_ID).unwrap();
+        assert!(first > 0, "{fixture}");
+        assert_eq!(
+            ingest_file(&mut conn, &path, "PLANT_B", NCU_ID).unwrap(),
+            first
+        );
+        assert_eq!(ingest_file(&mut conn, &path, "PLANT_A", NCU_ID).unwrap(), 0);
+        assert_eq!(ingest_file(&mut conn, &path, "PLANT_B", NCU_ID).unwrap(), 0);
+    }
+
+    for table in DATA_TABLES {
+        let sql = format!("SELECT d.plant_id, COUNT(*) FROM {table} t JOIN dispositivos d ON d.id = t.dispositivo_id GROUP BY d.plant_id ORDER BY d.plant_id");
+        let mut stmt = conn.prepare(&sql).unwrap();
+        let counts: Vec<(String, i64)> = stmt
+            .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))
+            .unwrap()
+            .map(Result::unwrap)
+            .collect();
+        assert_eq!(counts.len(), 2, "{table}");
+        assert_eq!(counts[0].0, "PLANT_A");
+        assert_eq!(counts[1].0, "PLANT_B");
+        assert!(counts[0].1 > 0);
+        assert_eq!(counts[0].1, counts[1].1);
+    }
+    let counts: Vec<(String, i64)> = conn
+        .prepare("SELECT plant_id, COUNT(*) FROM ingesta_log GROUP BY plant_id ORDER BY plant_id")
+        .unwrap()
+        .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))
+        .unwrap()
+        .map(Result::unwrap)
+        .collect();
+    assert_eq!(counts, vec![("PLANT_A".into(), 5), ("PLANT_B".into(), 5)]);
+}
+
+#[test]
 fn test_ingest_file_ignores_unrecognized_prefix() {
     let mut conn = setup_db();
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("OTHER_20260729.csv");
     std::fs::write(&path, "cualquier;cosa\n").unwrap();
 
-    assert_eq!(ingest_file(&mut conn, &path, NCU_ID).unwrap(), 0);
+    assert_eq!(ingest_file(&mut conn, &path, "PLANT_A", NCU_ID).unwrap(), 0);
 
     for table in DATA_TABLES
         .into_iter()
@@ -92,7 +133,7 @@ fn test_ingest_file_ignores_unrecognized_prefix() {
 fn test_ingest_file_rejects_path_without_file_name() {
     let mut conn = setup_db();
     assert!(matches!(
-        ingest_file(&mut conn, "/", NCU_ID),
+        ingest_file(&mut conn, "/", "PLANT_A", NCU_ID),
         Err(IngestError::Path(_))
     ));
 }
@@ -106,7 +147,7 @@ fn test_ingest_directory_scans_recursively_and_honors_skip_flag() {
     std::fs::write(dir.path().join("notas.txt"), "no es un CSV").unwrap();
     std::fs::write(dir.path().join("OTHER_1.csv"), "no se reconoce").unwrap();
 
-    let first = ingest_directory(&mut conn, dir.path(), NCU_ID, true).unwrap();
+    let first = ingest_directory(&mut conn, dir.path(), "PLANT_A", NCU_ID, true).unwrap();
     assert!(first > 0);
     for table in DATA_TABLES {
         assert!(count(&conn, table) > 0, "{table}");
@@ -114,11 +155,11 @@ fn test_ingest_directory_scans_recursively_and_honors_skip_flag() {
     let rows_after_first: Vec<i64> = DATA_TABLES.iter().map(|t| count(&conn, t)).collect();
 
     assert_eq!(
-        ingest_directory(&mut conn, dir.path(), NCU_ID, true).unwrap(),
+        ingest_directory(&mut conn, dir.path(), "PLANT_A", NCU_ID, true).unwrap(),
         0
     );
     assert_eq!(
-        ingest_directory(&mut conn, dir.path(), NCU_ID, false).unwrap(),
+        ingest_directory(&mut conn, dir.path(), "PLANT_A", NCU_ID, false).unwrap(),
         first
     );
 

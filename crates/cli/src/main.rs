@@ -26,6 +26,10 @@ enum Commands {
         #[arg(long, default_value = "data/Poggiorsini/Poggiorsini.db")]
         db_path: PathBuf,
 
+        /// Identificador de la planta
+        #[arg(long)]
+        plant_id: String,
+
         /// Identificador de la NCU
         #[arg(long, default_value = "PR6-1075-DIMAURO")]
         ncu_id: String,
@@ -43,6 +47,10 @@ enum Commands {
         /// Ruta de la base de datos SQLite
         #[arg(long, default_value = "data/Poggiorsini/Poggiorsini.db")]
         db_path: PathBuf,
+
+        /// Identificador de la planta
+        #[arg(long)]
+        plant_id: String,
 
         /// Identificador de la NCU
         #[arg(long, default_value = "PR6-1075-DIMAURO")]
@@ -77,12 +85,13 @@ fn main() -> Result<()> {
     match cli.command {
         Commands::IngestFile {
             db_path,
+            plant_id,
             ncu_id,
             file_path,
         } => {
             let mut conn = connect(&db_path)?;
             initialize(&conn)?;
-            let count = ingest_file(&mut conn, &file_path, &ncu_id)?;
+            let count = ingest_file(&mut conn, &file_path, &plant_id, &ncu_id)?;
             println!(
                 "Ingestado '{}': {} filas procesadas.",
                 file_path.display(),
@@ -91,6 +100,7 @@ fn main() -> Result<()> {
         }
         Commands::IngestFolder {
             db_path,
+            plant_id,
             ncu_id,
             plant_folder,
             skip_files_already_inserted,
@@ -100,6 +110,7 @@ fn main() -> Result<()> {
             let count = ingest_directory(
                 &mut conn,
                 &plant_folder,
+                &plant_id,
                 &ncu_id,
                 skip_files_already_inserted,
             )?;

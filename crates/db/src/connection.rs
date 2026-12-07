@@ -13,6 +13,7 @@ pub fn connect(db_path: impl AsRef<Path>) -> Result<Connection, DbError> {
     }
 
     let conn = Connection::open(path)?;
+    crate::schema::validate_plant_id(&conn)?;
     conn.execute_batch(
         r#"
         PRAGMA journal_mode = WAL;

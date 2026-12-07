@@ -13,6 +13,10 @@ struct Args {
     #[arg(long, default_value = "data/Poggiorsini/Poggiorsini.db")]
     db_path: PathBuf,
 
+    /// Identificador de la planta.
+    #[arg(long)]
+    plant_id: String,
+
     /// Identificador de la NCU.
     #[arg(long, default_value = "PR6-1075-DIMAURO")]
     ncu_id: String,
@@ -39,6 +43,7 @@ fn main() -> Result<()> {
     let count = ingest_directory(
         &mut conn,
         &args.plant_folder,
+        &args.plant_id,
         &args.ncu_id,
         args.skip_files_already_inserted,
     )?;

@@ -13,4 +13,7 @@ pub enum DbError {
 
     #[error("Error de formato en ruta: {0}")]
     PathError(String),
+
+    #[error("Esquema incompatible: la tabla {0} no contiene la columna plant_id")]
+    MissingPlantId(String),
 }

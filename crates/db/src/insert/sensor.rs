@@ -19,6 +19,7 @@ struct SensorTarget<'a> {
 /// Inserta los registros de un fichero HSU en `datos_hsu` y registra la ingesta.
 pub fn insert_hsu_records(
     conn: &mut Connection,
+    plant_id: &str,
     ncu_id: &str,
     hsu_id: &str,
     file_name: &str,
@@ -30,12 +31,13 @@ pub fn insert_hsu_records(
         device_id: hsu_id,
         table: DataTable::Hsu.table_name(),
     };
-    insert_sensor_records(conn, ncu_id, &target, file_name, hash, records)
+    insert_sensor_records(conn, plant_id, ncu_id, &target, file_name, hash, records)
 }
 
 /// Inserta los registros de un fichero NCU_SENSORS en `datos_ncu_sensor` y registra la ingesta.
 pub fn insert_ncu_sensor_records(
     conn: &mut Connection,
+    plant_id: &str,
     ncu_id: &str,
     file_name: &str,
     hash: &str,
@@ -46,18 +48,20 @@ pub fn insert_ncu_sensor_records(
         device_id: ncu_id,
         table: DataTable::NcuSensor.table_name(),
     };
-    insert_sensor_records(conn, ncu_id, &target, file_name, hash, records)
+    insert_sensor_records(conn, plant_id, ncu_id, &target, file_name, hash, records)
 }
 
 fn insert_sensor_records(
     conn: &mut Connection,
+    plant_id: &str,
     ncu_id: &str,
     target: &SensorTarget,
     file_name: &str,
     hash: &str,
     records: &[SensorRecord],
 ) -> Result<usize, DbError> {
-    let device_row_id = get_or_create_device(conn, ncu_id, target.device_type, target.device_id)?;
+    let device_row_id =
+        get_or_create_device(conn, plant_id, ncu_id, target.device_type, target.device_id)?;
     if records.is_empty() {
         return Ok(0);
     }
@@ -106,6 +110,7 @@ fn insert_sensor_records(
     log_ingestion(
         conn,
         &IngestionLogEntry {
+            plant_id,
             ncu_id,
             file_name,
             data_type: target.table,

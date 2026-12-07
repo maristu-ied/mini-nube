@@ -19,6 +19,20 @@ fn assert_default_paths(binary: &str, args: &[&str], paths: &[&str]) {
 }
 
 #[test]
+fn plant_id_es_obligatorio_en_todas_las_cli_de_ingesta() {
+    for (binary, args) in [
+        (env!("CARGO_BIN_EXE_main_ingest_file"), &[][..]),
+        (env!("CARGO_BIN_EXE_main_ingest_folder"), &[][..]),
+        (env!("CARGO_BIN_EXE_mini-nube"), &["ingest-file"][..]),
+        (env!("CARGO_BIN_EXE_mini-nube"), &["ingest-folder"][..]),
+    ] {
+        let output = Command::new(binary).args(args).output().unwrap();
+        assert!(!output.status.success());
+        assert!(String::from_utf8_lossy(&output.stderr).contains("--plant-id"));
+    }
+}
+
+#[test]
 fn ejecutables_individuales_usan_data_en_la_raiz() {
     assert_default_paths(
         env!("CARGO_BIN_EXE_main_ingest_file"),

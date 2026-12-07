@@ -22,18 +22,18 @@ Se necesita Rust con Cargo. El fichero `rust-toolchain.toml` indica la versión 
 
 ## Ejecución
 
-Ejecuta los comandos desde la raíz del repositorio. Las rutas predeterminadas apuntan a `data/` y se resuelven desde el directorio de trabajo. Los ejemplos siguientes requieren que existan los datos de la planta indicados; sustituye las rutas y el identificador de NCU según corresponda.
+Ejecuta los comandos desde la raíz del repositorio. Las rutas predeterminadas apuntan a `data/` y se resuelven desde el directorio de trabajo. Los ejemplos siguientes requieren que existan los datos de la planta indicados; sustituye las rutas y los identificadores de planta y NCU según corresponda. `--plant-id` es obligatorio para la ingesta.
 
 ### Ingestar un fichero
 
 ```bash
-cargo run --bin main_ingest_file -- --db-path data/Poggiorsini/Poggiorsini_Rust.db --ncu-id PR6-1075-DIMAURO --file-path data/Poggiorsini/PR6-1075-DIMAURO/2026-09-01/TCU_008_2026-09-01.csv
+cargo run --bin main_ingest_file -- --db-path data/Poggiorsini/Poggiorsini_Rust.db --plant-id Poggiorsini --ncu-id PR6-1075-DIMAURO --file-path data/Poggiorsini/PR6-1075-DIMAURO/2026-09-01/TCU_008_2026-09-01.csv
 ```
 
 ### Ingestar una carpeta
 
 ```bash
-cargo run --release --bin main_ingest_folder -- --db-path data/Poggiorsini/Poggiorsini_Rust.db --ncu-id PR6-1075-DIMAURO --plant-folder data/Poggiorsini/PR6-1075-DIMAURO
+cargo run --release --bin main_ingest_folder -- --db-path data/Poggiorsini/Poggiorsini_Rust.db --plant-id Poggiorsini --ncu-id PR6-1075-DIMAURO --plant-folder data/Poggiorsini/PR6-1075-DIMAURO
 ```
 
 ### Ver el resumen de la base de datos
@@ -45,8 +45,8 @@ cargo run --bin main_resume_db -- --db-path data/Poggiorsini/Poggiorsini_Rust.db
 ### CLI unificado
 
 ```bash
-cargo run --bin mini-nube -- ingest-file --db-path ... --ncu-id ... --file-path ...
-cargo run --bin mini-nube -- ingest-folder --db-path ... --ncu-id ... --plant-folder ...
+cargo run --bin mini-nube -- ingest-file --db-path ... --plant-id ... --ncu-id ... --file-path ...
+cargo run --bin mini-nube -- ingest-folder --db-path ... --plant-id ... --ncu-id ... --plant-folder ...
 cargo run --bin mini-nube -- resume-db --db-path ...
 ```
 

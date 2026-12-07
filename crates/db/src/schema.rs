@@ -2,6 +2,8 @@ use rusqlite::Connection;
 
 use crate::error::DbError;
 
+mod views;
+
 pub const SQL_CREATE_DISPOSITIVOS: &str = r#"
 CREATE TABLE IF NOT EXISTS dispositivos (
     id              INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -167,6 +169,15 @@ pub const ALL_CREATE_STATEMENTS: &[&str] = &[
     SQL_CREATE_NCU_EVENT_LOG,
     SQL_CREATE_IDX_NCU_EVENT_LOG,
     SQL_CREATE_INGESTA_LOG,
+    views::SQL_CREATE_PLANTAS,
+    views::SQL_CREATE_NCUS,
+    views::SQL_CREATE_TCUS,
+    views::SQL_CREATE_HSUS,
+    views::SQL_CREATE_DATOS_HSU,
+    views::SQL_CREATE_DATOS_TCU,
+    views::SQL_CREATE_DATOS_NCU,
+    views::SQL_CREATE_DATOS_NCU_SENSOR,
+    views::SQL_CREATE_NCU_EVENT_LOG,
 ];
 
 /// Comprueba las tablas existentes antes de crear o modificar el esquema.
@@ -185,7 +196,7 @@ pub(crate) fn validate_plant_id(conn: &Connection) -> Result<(), DbError> {
     Ok(())
 }
 
-/// Crea todas las tablas e índices si no existen.
+/// Crea todas las tablas, índices y vistas si no existen.
 pub fn initialize(conn: &Connection) -> Result<(), DbError> {
     validate_plant_id(conn)?;
     for sql in ALL_CREATE_STATEMENTS {

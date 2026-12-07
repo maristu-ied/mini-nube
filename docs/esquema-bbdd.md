@@ -123,6 +123,41 @@ Antes de ingestar un fichero se calcula su hash MD5 y se compara con el de la ú
 - Si el hash difiere, se reingesta actualizando (INSERT OR REPLACE) las filas existentes.
 
 
+## Vistas de listados
+
+Las siguientes vistas se crean desde `crates/db/src/schema/views.rs` al ejecutar `crates/db/src/schema.rs::initialize`, después de las tablas e índices. La inicialización puede repetirse sin recrear las vistas ni modificar filas almacenadas. `connect` por sí solo no inicializa el esquema; los comandos de ingesta llaman a `initialize`.
+
+| Vista | Columnas (TEXT) | Resultado |
+|-------|-----------------|-----------|
+| `v_plantas` | `plant_id` | Plantas distintas registradas |
+| `v_ncus` | `plant_id`, `ncu_id` | Pares distintos de planta y NCU |
+| `v_tcus` | `plant_id`, `ncu_id`, `tcu_id` | Dispositivos de tipo `TCU`; `tcu_id` es el `device_id` registrado |
+| `v_hsus` | `plant_id`, `ncu_id`, `hsu_id` | Dispositivos de tipo `HSU`; `hsu_id` es el `device_id` registrado |
+
+Todas se basan en `dispositivos`: no son un inventario externo ni requieren que existan muestras en las tablas de datos. Una NCU se lista si su identificador aparece asociado a cualquier dispositivo de la planta, aunque no tenga una fila propia de tipo `NCU` ni datos propios. La unicidad de los dispositivos y los listados distintos de planta y NCU evitan duplicados.
+
+Las vistas reflejan los dispositivos registrados posteriormente, sin almacenar una copia adicional ni requerir actualización manual. Los filtros y la ordenación se aplican en las consultas, no en las vistas. Para distinguir identificadores repetidos se debe seleccionar la NCU junto con su planta, y la HSU o TCU junto con su planta y NCU. Una base vacía o un filtro sin coincidencias devuelve un resultado vacío.
+
+Los archivos de ejemplo y las instrucciones para editar sus valores están en [`queries/`](../queries/README.md).
+
+## Vistas de datos
+
+Las vistas de datos se definen en `crates/db/src/schema/views.rs` y se crean automáticamente durante `initialize`, igual que las vistas de listados. Repetir la inicialización no modifica las filas almacenadas. No son vistas materializadas: reflejan los datos nuevos sin recrearse.
+
+| Vista | Tabla de origen | Columnas de contexto (TEXT) |
+|-------|-----------------|----------------------------|
+| `v_datos_hsu` | `datos_hsu` | `plant_id`, `ncu_id`, `hsu_id` |
+| `v_datos_tcu` | `datos_tcu` | `plant_id`, `ncu_id`, `tcu_id` |
+| `v_datos_ncu` | `datos_ncu` | `plant_id`, `ncu_id` |
+| `v_datos_ncu_sensor` | `datos_ncu_sensor` | `plant_id`, `ncu_id` |
+| `v_ncu_event_log` | `ncu_event_log` | `plant_id`, `ncu_id` |
+
+Cada vista antepone las columnas de contexto a **todas** las columnas originales de su tabla, incluidos `id`, `dispositivo_id` y `timestamp`. Las columnas originales se enumeran explícitamente en la definición y conservan sus tipos, valores y `NULL`. Los timestamps siguen siendo Unix epoch en segundos UTC.
+
+El contexto se obtiene uniendo `dispositivo_id` con la clave primaria `dispositivos.id`, sin multiplicar los registros. `hsu_id` y `tcu_id` son el `device_id` registrado para dispositivos de tipo `HSU` y `TCU`, respectivamente. Las vistas de estado, sensores y eventos NCU se asocian a dispositivos de tipo `NCU`; los sensores NCU no se mezclan con los datos HSU. Los eventos distintos que comparten timestamp se conservan como filas distintas, con su texto original. Los filtros por planta y NCU, dispositivo y fechas, y la ordenación se aplican en los ejemplos SQL, no en las vistas. El rango temporal opcional es `[inicio, fin)`: incluye el inicio y excluye el fin.
+
+Los ejemplos de [`queries/`](../queries/README.md#datos-con-contexto) incluyen filtros activos de planta y NCU, filtros opcionales comentados de dispositivo y fechas, orden por timestamp y ningún límite de filas.
+
 ## Validación de los CSV de origen
 
 - Los CSV de NCU, sensores y TCU deben incluir todas las columnas esperadas, incluso las correspondientes a valores opcionales; una columna ausente produce un error con su nombre.

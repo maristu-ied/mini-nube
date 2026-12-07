@@ -168,7 +168,7 @@ pub const ALL_CREATE_STATEMENTS: &[&str] = &[
 ];
 
 /// Crea todas las tablas e índices si no existen.
-pub fn inicializar(conn: &Connection) -> Result<(), DbError> {
+pub fn initialize(conn: &Connection) -> Result<(), DbError> {
     for sql in ALL_CREATE_STATEMENTS {
         conn.execute(sql, [])?;
     }

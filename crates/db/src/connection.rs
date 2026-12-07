@@ -1,10 +1,10 @@
-use std::path::Path;
 use rusqlite::Connection;
+use std::path::Path;
 
 use crate::error::DbError;
 
 /// Abre (o crea) la base de datos y activa WAL y foreign keys.
-pub fn conectar(db_path: impl AsRef<Path>) -> Result<Connection, DbError> {
+pub fn connect(db_path: impl AsRef<Path>) -> Result<Connection, DbError> {
     let path = db_path.as_ref();
     if let Some(parent) = path.parent() {
         if !parent.as_os_str().is_empty() {

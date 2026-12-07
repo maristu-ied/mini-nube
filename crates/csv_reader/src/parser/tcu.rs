@@ -2,7 +2,7 @@ use csv::StringRecord;
 
 use super::{column_index, parse_bool, parse_float, parse_int, parse_opt_string, parse_timestamp};
 use crate::error::CsvError;
-use crate::models::TcuRecord;
+use mini_nube_data_models::TcuRecord;
 
 // MARK: Índices de columnas TCU
 

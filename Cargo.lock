@@ -379,6 +379,7 @@ dependencies = [
  "anyhow",
  "clap",
  "mini-nube-csv",
+ "mini-nube-csv-to-db",
  "mini-nube-db",
 ]
 
@@ -388,22 +389,38 @@ version = "0.1.0"
 dependencies = [
  "chrono",
  "csv",
+ "mini-nube-data-models",
  "serde",
  "tempfile",
  "thiserror",
 ]
 
 [[package]]
-name = "mini-nube-db"
+name = "mini-nube-csv-to-db"
 version = "0.1.0"
 dependencies = [
- "chrono",
  "md5",
  "mini-nube-csv",
+ "mini-nube-data-models",
+ "mini-nube-db",
  "rusqlite",
  "tempfile",
  "thiserror",
  "walkdir",
+]
+
+[[package]]
+name = "mini-nube-data-models"
+version = "0.1.0"
+
+[[package]]
+name = "mini-nube-db"
+version = "0.1.0"
+dependencies = [
+ "mini-nube-data-models",
+ "rusqlite",
+ "tempfile",
+ "thiserror",
 ]
 
 [[package]]

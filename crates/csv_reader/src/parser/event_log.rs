@@ -1,6 +1,6 @@
 use super::parse_timestamp;
 use crate::error::CsvError;
-use crate::models::EventLogRecord;
+use mini_nube_data_models::EventLogRecord;
 
 pub(crate) fn parse_event_log_line(line: &str) -> Result<Option<EventLogRecord>, CsvError> {
     let trimmed = line.trim();

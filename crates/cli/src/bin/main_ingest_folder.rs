@@ -1,8 +1,9 @@
-use std::path::PathBuf;
 use anyhow::Result;
 use clap::Parser;
 use mini_nube_csv::parse_bool_lenient;
-use mini_nube_db::{conectar, inicializar, ingestar_directorio};
+use mini_nube_csv_to_db::ingest_directory;
+use mini_nube_db::{connect, initialize};
+use std::path::PathBuf;
 
 /// Inicializa la base de datos e ingesta todos los CSV de una carpeta.
 #[derive(Parser, Debug)]
@@ -33,9 +34,9 @@ struct Args {
 
 fn main() -> Result<()> {
     let args = Args::parse();
-    let mut conn = conectar(&args.db_path)?;
-    inicializar(&conn)?;
-    let count = ingestar_directorio(
+    let mut conn = connect(&args.db_path)?;
+    initialize(&conn)?;
+    let count = ingest_directory(
         &mut conn,
         &args.plant_folder,
         &args.ncu_id,

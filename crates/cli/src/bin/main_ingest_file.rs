@@ -1,7 +1,8 @@
-use std::path::PathBuf;
 use anyhow::Result;
 use clap::Parser;
-use mini_nube_db::{conectar, inicializar, ingestar_fichero};
+use mini_nube_csv_to_db::ingest_file;
+use mini_nube_db::{connect, initialize};
+use std::path::PathBuf;
 
 /// Inicializa la base de datos e ingesta un único fichero CSV.
 #[derive(Parser, Debug)]
@@ -25,9 +26,13 @@ struct Args {
 
 fn main() -> Result<()> {
     let args = Args::parse();
-    let mut conn = conectar(&args.db_path)?;
-    inicializar(&conn)?;
-    let count = ingestar_fichero(&mut conn, &args.singlefile_path, &args.ncu_id)?;
-    println!("Ingestado '{}': {} filas procesadas.", args.singlefile_path.display(), count);
+    let mut conn = connect(&args.db_path)?;
+    initialize(&conn)?;
+    let count = ingest_file(&mut conn, &args.singlefile_path, &args.ncu_id)?;
+    println!(
+        "Ingestado '{}': {} filas procesadas.",
+        args.singlefile_path.display(),
+        count
+    );
     Ok(())
 }

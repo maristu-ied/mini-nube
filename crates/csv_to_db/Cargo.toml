@@ -1,0 +1,17 @@
+[package]
+name = "mini-nube-csv-to-db"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+mini-nube-csv = { path = "../csv_reader" }
+mini-nube-data-models = { path = "../data_models" }
+mini-nube-db = { path = "../db" }
+rusqlite.workspace = true
+thiserror.workspace = true
+md5.workspace = true
+walkdir.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

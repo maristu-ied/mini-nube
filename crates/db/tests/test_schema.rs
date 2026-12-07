@@ -1,12 +1,12 @@
-use mini_nube_db::{conectar, inicializar, obtener_o_crear_dispositivo};
+use mini_nube_db::{connect, get_or_create_device, initialize};
 use rusqlite::Connection;
 use std::collections::HashSet;
 use tempfile::NamedTempFile;
 
 fn setup_db() -> Connection {
     let tmp = NamedTempFile::new().unwrap();
-    let conn = conectar(tmp.path()).unwrap();
-    inicializar(&conn).unwrap();
+    let conn = connect(tmp.path()).unwrap();
+    initialize(&conn).unwrap();
     conn
 }
 
@@ -77,17 +77,17 @@ fn test_crear_indices_unique() {
 #[test]
 fn test_dispositivo_unico() {
     let conn = setup_db();
-    let id1 = obtener_o_crear_dispositivo(&conn, "NCU_001", "HSU", "HSU_230").unwrap();
-    let id2 = obtener_o_crear_dispositivo(&conn, "NCU_001", "HSU", "HSU_230").unwrap();
+    let id1 = get_or_create_device(&conn, "NCU_001", "HSU", "HSU_230").unwrap();
+    let id2 = get_or_create_device(&conn, "NCU_001", "HSU", "HSU_230").unwrap();
     assert_eq!(id1, id2);
 }
 
 #[test]
 fn test_dispositivos_distintos() {
     let conn = setup_db();
-    let id1 = obtener_o_crear_dispositivo(&conn, "NCU_001", "HSU", "HSU_230").unwrap();
-    let id2 = obtener_o_crear_dispositivo(&conn, "NCU_001", "TCU", "TCU_001").unwrap();
-    let id3 = obtener_o_crear_dispositivo(&conn, "NCU_002", "HSU", "HSU_230").unwrap();
+    let id1 = get_or_create_device(&conn, "NCU_001", "HSU", "HSU_230").unwrap();
+    let id2 = get_or_create_device(&conn, "NCU_001", "TCU", "TCU_001").unwrap();
+    let id3 = get_or_create_device(&conn, "NCU_002", "HSU", "HSU_230").unwrap();
     assert_ne!(id1, id2);
     assert_ne!(id1, id3);
 }

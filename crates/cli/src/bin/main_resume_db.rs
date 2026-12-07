@@ -1,7 +1,7 @@
-use std::path::PathBuf;
 use anyhow::Result;
 use clap::Parser;
-use mini_nube_db::{conectar, obtener_resumen_tablas};
+use mini_nube_db::{connect, get_table_summaries};
+use std::path::PathBuf;
 
 /// Muestra el número de filas de cada tabla de la base de datos.
 #[derive(Parser, Debug)]
@@ -14,8 +14,8 @@ struct Args {
 
 fn main() -> Result<()> {
     let args = Args::parse();
-    let conn = conectar(&args.db_path)?;
-    let summaries = obtener_resumen_tablas(&conn)?;
+    let conn = connect(&args.db_path)?;
+    let summaries = get_table_summaries(&conn)?;
     println!("Resumen de la base de datos:");
     for s in summaries {
         println!("Tabla: {}, Número de filas: {}", s.name, s.row_count);

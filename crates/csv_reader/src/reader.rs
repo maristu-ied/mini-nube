@@ -5,8 +5,8 @@ use std::path::Path;
 use csv::{Reader, ReaderBuilder};
 
 use crate::error::CsvError;
-use crate::models::{EventLogRecord, NcuRecord, SensorRecord, TcuRecord};
 use crate::parser::{parse_event_log_line, NcuParser, SensorParser, TcuParser};
+use mini_nube_data_models::{EventLogRecord, NcuRecord, SensorRecord, TcuRecord};
 
 pub use crate::parser::{
     parse_bool_lenient, parse_float, parse_int, parse_opt_string, parse_timestamp,

@@ -3,7 +3,7 @@ use rusqlite::{params, Connection, OptionalExtension};
 use crate::error::DbError;
 
 /// Devuelve el id del dispositivo, creándolo si no existe.
-pub fn obtener_o_crear_dispositivo(
+pub fn get_or_create_device(
     conn: &Connection,
     ncu_id: &str,
     tipo: &str,
@@ -28,10 +28,10 @@ pub fn obtener_o_crear_dispositivo(
 }
 
 /// Cuenta cuántos de los timestamps dados ya existen en la tabla para el dispositivo_id.
-pub fn contar_existentes(
+pub fn count_existing(
     conn: &Connection,
-    tabla: &str,
-    disp_id: i64,
+    table: &str,
+    device_row_id: i64,
     timestamps: &[i64],
 ) -> Result<usize, DbError> {
     if timestamps.is_empty() {
@@ -44,12 +44,12 @@ pub fn contar_existentes(
         let placeholders = chunk.iter().map(|_| "?").collect::<Vec<_>>().join(",");
         let sql = format!(
             "SELECT COUNT(*) FROM {} WHERE dispositivo_id = ? AND timestamp IN ({})",
-            tabla, placeholders
+            table, placeholders
         );
         let mut stmt = conn.prepare(&sql)?;
 
         let mut params_vec: Vec<&dyn rusqlite::ToSql> = Vec::with_capacity(chunk.len() + 1);
-        params_vec.push(&disp_id);
+        params_vec.push(&device_row_id);
         for ts in chunk {
             params_vec.push(ts);
         }
@@ -62,12 +62,12 @@ pub fn contar_existentes(
 }
 
 /// Cuenta cuántos eventos ya existen en ncu_event_log.
-pub fn contar_eventos_existentes(
+pub fn count_existing_events(
     conn: &Connection,
-    disp_id: i64,
-    eventos: &[(i64, &str)],
+    device_row_id: i64,
+    events: &[(i64, &str)],
 ) -> Result<usize, DbError> {
-    if eventos.is_empty() {
+    if events.is_empty() {
         return Ok(0);
     }
 
@@ -76,9 +76,9 @@ pub fn contar_eventos_existentes(
     )?;
 
     let mut total = 0;
-    for (ts, ev) in eventos {
+    for (ts, ev) in events {
         let exists: Option<i64> = stmt
-            .query_row(params![disp_id, ts, ev], |r| r.get(0))
+            .query_row(params![device_row_id, ts, ev], |r| r.get(0))
             .optional()?;
         if exists.is_some() {
             total += 1;
@@ -88,18 +88,21 @@ pub fn contar_eventos_existentes(
     Ok(total)
 }
 
+/// Datos de una ingesta a registrar en `ingesta_log`.
+#[derive(Debug, Clone, Copy)]
+pub struct IngestionLogEntry<'a> {
+    pub ncu_id: &'a str,
+    pub file_name: &'a str,
+    pub data_type: &'a str,
+    pub new_rows: usize,
+    pub updated_rows: usize,
+    pub start_timestamp: Option<i64>,
+    pub end_timestamp: Option<i64>,
+    pub hash: &'a str,
+}
+
 /// Registra la ingesta en la tabla `ingesta_log`.
-pub fn registrar_ingesta(
-    conn: &Connection,
-    ncu_id: &str,
-    fichero: &str,
-    tipo_datos: &str,
-    filas_nuevas: usize,
-    filas_actualizadas: usize,
-    timestamp_inicio: Option<i64>,
-    timestamp_fin: Option<i64>,
-    hash: &str,
-) -> Result<(), DbError> {
+pub fn log_ingestion(conn: &Connection, entry: &IngestionLogEntry) -> Result<(), DbError> {
     conn.execute(
         r#"
         INSERT OR REPLACE INTO ingesta_log
@@ -108,26 +111,26 @@ pub fn registrar_ingesta(
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
         "#,
         params![
-            ncu_id,
-            fichero,
-            tipo_datos,
-            (filas_nuevas + filas_actualizadas) as i64,
-            filas_nuevas as i64,
-            filas_actualizadas as i64,
-            timestamp_inicio,
-            timestamp_fin,
-            hash,
+            entry.ncu_id,
+            entry.file_name,
+            entry.data_type,
+            (entry.new_rows + entry.updated_rows) as i64,
+            entry.new_rows as i64,
+            entry.updated_rows as i64,
+            entry.start_timestamp,
+            entry.end_timestamp,
+            entry.hash,
         ],
     )?;
     Ok(())
 }
 
 /// Devuelve el hash de la última ingesta registrada para ese fichero, si existe.
-pub fn obtener_ultimo_hash(
+pub fn get_last_hash(
     conn: &Connection,
     ncu_id: &str,
-    fichero: &str,
-    tipo_datos: &str,
+    file_name: &str,
+    data_type: &str,
 ) -> Result<Option<String>, DbError> {
     let mut stmt = conn.prepare_cached(
         r#"
@@ -137,7 +140,7 @@ pub fn obtener_ultimo_hash(
         "#,
     )?;
     let hash: Option<Option<String>> = stmt
-        .query_row(params![ncu_id, fichero, tipo_datos], |r| r.get(0))
+        .query_row(params![ncu_id, file_name, data_type], |r| r.get(0))
         .optional()?;
     Ok(hash.flatten())
 }
@@ -150,7 +153,7 @@ pub struct TableSummary {
 }
 
 /// Obtiene el listado de tablas y su número de filas.
-pub fn obtener_resumen_tablas(conn: &Connection) -> Result<Vec<TableSummary>, DbError> {
+pub fn get_table_summaries(conn: &Connection) -> Result<Vec<TableSummary>, DbError> {
     let mut stmt = conn.prepare(
         "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name",
     )?;

@@ -1,0 +1,5 @@
+[package]
+name = "mini-nube-data-models"
+version.workspace = true
+edition.workspace = true
+license.workspace = true

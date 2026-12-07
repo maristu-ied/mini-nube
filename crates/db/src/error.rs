@@ -5,9 +5,6 @@ pub enum DbError {
     #[error("Error de SQLite: {0}")]
     Sqlite(#[from] rusqlite::Error),
 
-    #[error("Error de CSV: {0}")]
-    Csv(#[from] mini_nube_csv::CsvError),
-
     #[error("Error de E/S: {0}")]
     Io(#[from] std::io::Error),
 

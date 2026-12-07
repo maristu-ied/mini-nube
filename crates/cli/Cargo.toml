@@ -22,6 +22,7 @@ path = "src/bin/main_resume_db.rs"
 
 [dependencies]
 mini-nube-csv = { path = "../csv_reader" }
+mini-nube-csv-to-db = { path = "../csv_to_db" }
 mini-nube-db = { path = "../db" }
 clap.workspace = true
 anyhow.workspace = true

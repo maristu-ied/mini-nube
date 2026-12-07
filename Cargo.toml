@@ -1,8 +1,10 @@
 [workspace]
 resolver = "2"
 members = [
+    "crates/data_models",
     "crates/csv_reader",
     "crates/db",
+    "crates/csv_to_db",
     "crates/cli",
 ]
 

@@ -1,8 +1,9 @@
-use std::path::PathBuf;
 use anyhow::Result;
 use clap::{Parser, Subcommand};
 use mini_nube_csv::parse_bool_lenient;
-use mini_nube_db::{conectar, inicializar, ingestar_directorio, ingestar_fichero, obtener_resumen_tablas};
+use mini_nube_csv_to_db::{ingest_directory, ingest_file};
+use mini_nube_db::{connect, get_table_summaries, initialize};
+use std::path::PathBuf;
 
 #[derive(Parser, Debug)]
 #[command(
@@ -30,7 +31,10 @@ enum Commands {
         ncu_id: String,
 
         /// Ruta del fichero CSV que se va a ingestar
-        #[arg(long, default_value = "data/Poggiorsini/PR6-1075-DIMAURO/2026-09-01/TCU_008_2026-09-01.csv")]
+        #[arg(
+            long,
+            default_value = "data/Poggiorsini/PR6-1075-DIMAURO/2026-09-01/TCU_008_2026-09-01.csv"
+        )]
         file_path: PathBuf,
     },
 
@@ -76,10 +80,14 @@ fn main() -> Result<()> {
             ncu_id,
             file_path,
         } => {
-            let mut conn = conectar(&db_path)?;
-            inicializar(&conn)?;
-            let count = ingestar_fichero(&mut conn, &file_path, &ncu_id)?;
-            println!("Ingestado '{}': {} filas procesadas.", file_path.display(), count);
+            let mut conn = connect(&db_path)?;
+            initialize(&conn)?;
+            let count = ingest_file(&mut conn, &file_path, &ncu_id)?;
+            println!(
+                "Ingestado '{}': {} filas procesadas.",
+                file_path.display(),
+                count
+            );
         }
         Commands::IngestFolder {
             db_path,
@@ -87,19 +95,22 @@ fn main() -> Result<()> {
             plant_folder,
             skip_files_already_inserted,
         } => {
-            let mut conn = conectar(&db_path)?;
-            inicializar(&conn)?;
-            let count = ingestar_directorio(
+            let mut conn = connect(&db_path)?;
+            initialize(&conn)?;
+            let count = ingest_directory(
                 &mut conn,
                 &plant_folder,
                 &ncu_id,
                 skip_files_already_inserted,
             )?;
-            println!("Ingesta de carpeta finalizada. Total de filas procesadas: {}", count);
+            println!(
+                "Ingesta de carpeta finalizada. Total de filas procesadas: {}",
+                count
+            );
         }
         Commands::ResumeDb { db_path } => {
-            let conn = conectar(&db_path)?;
-            let summaries = obtener_resumen_tablas(&conn)?;
+            let conn = connect(&db_path)?;
+            let summaries = get_table_summaries(&conn)?;
             println!("Resumen de la base de datos:");
             for s in summaries {
                 println!("Tabla: {}, Número de filas: {}", s.name, s.row_count);

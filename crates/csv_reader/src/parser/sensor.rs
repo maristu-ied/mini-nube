@@ -2,7 +2,7 @@ use csv::StringRecord;
 
 use super::{column_index, parse_bool, parse_float, parse_int, parse_timestamp};
 use crate::error::CsvError;
-use crate::models::SensorRecord;
+use mini_nube_data_models::SensorRecord;
 
 pub(crate) struct SensorParser {
     datetime: usize,

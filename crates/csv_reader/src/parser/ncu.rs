@@ -2,7 +2,7 @@ use csv::StringRecord;
 
 use super::{column_index, parse_bool, parse_timestamp};
 use crate::error::CsvError;
-use crate::models::NcuRecord;
+use mini_nube_data_models::NcuRecord;
 
 pub(crate) struct NcuParser {
     datetime: usize,

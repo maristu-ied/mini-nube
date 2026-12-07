@@ -4,12 +4,16 @@ Sistema de almacenamiento e ingesta local de datos de plantas solares en SQLite.
 
 ## Estructura
 
-El proyecto es un workspace de Cargo con tres crates:
+El proyecto es un workspace de Cargo con cinco crates:
 
-- `crates/csv_reader/`: lectura y parseo de CSV.
-- `crates/db/`: esquema SQLite, conexión e ingesta.
+- `crates/data_models/`: modelos de registro compartidos (`NcuRecord`, `SensorRecord`, `TcuRecord`, `EventLogRecord`), sin I/O.
+- `crates/csv_reader/`: lectura, detección de tipo y parseo de CSV; produce modelos de `data_models`.
+- `crates/db/`: esquema SQLite, conexión, repositorio e inserción de modelos; no conoce CSV.
+- `crates/csv_to_db/`: ingesta de CSV en SQLite (hash, recorrido de carpetas y orquestación); depende de `csv_reader`, `data_models` y `db`.
 - `crates/cli/`: interfaz de línea de comandos y ejecutables individuales.
-- `crates/db/tests/fixtures/`: datos sintéticos para las pruebas de integración.
+- `crates/csv_to_db/tests/fixtures/`: datos sintéticos para las pruebas de integración de la ingesta.
+
+Dependencias: `csv_reader` y `db` dependen de `data_models` y no entre sí; `csv_to_db` las une y `cli` usa `csv_to_db`.
 - `docs/esquema-bbdd.md`: [esquema de la base de datos](docs/esquema-bbdd.md).
 
 ## Requisitos

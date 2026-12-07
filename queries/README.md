@@ -32,7 +32,7 @@ Las vistas se crean desde `crates/db/src/schema/views.rs` durante `initialize`, 
 | `select_datos_ncu_sensor.sql` | `v_datos_ncu_sensor` | `plant_id`, `ncu_id` | No aplica |
 | `select_ncu_event_log.sql` | `v_ncu_event_log` | `plant_id`, `ncu_id` | No aplica |
 
-Estos ejemplos devuelven todas las columnas originales junto con el contexto de planta y dispositivos, manteniendo los valores `NULL`. Filtran por `PLANT_A` y `NCU_001`: sustituye ambos valores por los que quieras consultar. Los resultados se ordenan por timestamp y no tienen límite de filas.
+Estos ejemplos devuelven todas las columnas originales junto con el contexto de planta y dispositivos, manteniendo los valores `NULL`, y añaden al final `year`, `month` y `day` como enteros obtenidos del timestamp en UTC. Puedes utilizar estos campos para filtrar o agrupar por año, mes o día sin modificar las tablas originales. Filtran por `PLANT_A` y `NCU_001`: sustituye ambos valores por los que quieras consultar. Los resultados se ordenan por timestamp y no tienen límite de filas.
 
 Para filtrar por un dispositivo o por fechas, elimina el `--` inicial de las líneas `AND` opcionales y edita sus valores. Puedes activar cada filtro por separado. Los timestamps se expresan como Unix epoch en segundos UTC; el ejemplo temporal va desde `1767225600` (2026-01-01 00:00:00 UTC, incluido) hasta `1767312000` (2026-01-02 00:00:00 UTC, excluido). Así, los rangos consecutivos no se solapan.
 

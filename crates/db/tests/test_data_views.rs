@@ -74,6 +74,11 @@ fn verify_view(case: &ViewCase) {
             context.pop();
         }
         context.extend(row.iter().cloned());
+        context.extend([
+            Value::Integer(2026),
+            Value::Integer(1),
+            Value::Integer(if row[2] == Value::Integer(END) { 2 } else { 1 }),
+        ]);
         expected.push(context);
     }
     assert_eq!(query_values(&conn, &view_sql), expected);
@@ -90,6 +95,7 @@ fn verify_view(case: &ViewCase) {
             .iter()
             .map(|name| (*name).to_owned()),
     );
+    expected_columns.extend(["year", "month", "day"].map(str::to_owned));
     let view_stmt = conn.prepare(&view_sql).unwrap();
     assert_eq!(view_stmt.column_names(), expected_columns);
 
@@ -143,6 +149,31 @@ fn verify_view(case: &ViewCase) {
     assert_eq!(query_values(&conn, &view_sql), expected);
     assert_eq!(query_values(&conn, case.example), rows);
     assert_eq!(query_values(&conn, list_sql), lists_before);
+    verify_calendar_fields(&conn, case);
+}
+
+fn verify_calendar_fields(conn: &Connection, case: &ViewCase) {
+    let device =
+        get_or_create_device(conn, "PLANT_A", "NCU_001", case.kind, case.device_ids[0]).unwrap();
+    let sql = format!(
+        "SELECT timestamp, year, month, day FROM {} WHERE dispositivo_id = ? AND timestamp = ?",
+        case.view
+    );
+    for (timestamp, year, month, day) in [
+        (-1, 1969, 12, 31),
+        (0, 1970, 1, 1),
+        (1709164800, 2024, 2, 29),
+        (1767225599, 2025, 12, 31),
+    ] {
+        conn.execute(case.insert_sql, params![device, timestamp])
+            .unwrap();
+        let actual: (i64, i64, i64, i64) = conn
+            .query_row(&sql, params![device, timestamp], |row| {
+                Ok((row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?))
+            })
+            .unwrap();
+        assert_eq!(actual, (timestamp, year, month, day), "vista {}", case.view);
+    }
 }
 
 // MARK: Datos HSU

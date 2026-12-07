@@ -47,7 +47,10 @@ SELECT
     h.wind_alarm,
     h.gusty_wind_alarm,
     h.snow_alarm,
-    h.snow_sensor_com_error
+    h.snow_sensor_com_error,
+    CAST(strftime('%Y', h.timestamp, 'unixepoch') AS INTEGER) AS year,
+    CAST(strftime('%m', h.timestamp, 'unixepoch') AS INTEGER) AS month,
+    CAST(strftime('%d', h.timestamp, 'unixepoch') AS INTEGER) AS day
 FROM datos_hsu AS h
 JOIN dispositivos AS d ON d.id = h.dispositivo_id
 WHERE d.tipo = 'HSU';
@@ -87,7 +90,10 @@ SELECT
     t.hw_alarms,
     t.system_monitor_status,
     t.system_monitor_flags,
-    t.power_section_alarms
+    t.power_section_alarms,
+    CAST(strftime('%Y', t.timestamp, 'unixepoch') AS INTEGER) AS year,
+    CAST(strftime('%m', t.timestamp, 'unixepoch') AS INTEGER) AS month,
+    CAST(strftime('%d', t.timestamp, 'unixepoch') AS INTEGER) AS day
 FROM datos_tcu AS t
 JOIN dispositivos AS d ON d.id = t.dispositivo_id
 WHERE d.tipo = 'TCU';
@@ -109,7 +115,10 @@ SELECT
     n.ups_power_ok,
     n.ups_battery_low,
     n.stop_button,
-    n.bluetooth_enabled
+    n.bluetooth_enabled,
+    CAST(strftime('%Y', n.timestamp, 'unixepoch') AS INTEGER) AS year,
+    CAST(strftime('%m', n.timestamp, 'unixepoch') AS INTEGER) AS month,
+    CAST(strftime('%d', n.timestamp, 'unixepoch') AS INTEGER) AS day
 FROM datos_ncu AS n
 JOIN dispositivos AS d ON d.id = n.dispositivo_id
 WHERE d.tipo = 'NCU';
@@ -133,7 +142,10 @@ SELECT
     s.wind_alarm,
     s.gusty_wind_alarm,
     s.snow_alarm,
-    s.snow_sensor_com_error
+    s.snow_sensor_com_error,
+    CAST(strftime('%Y', s.timestamp, 'unixepoch') AS INTEGER) AS year,
+    CAST(strftime('%m', s.timestamp, 'unixepoch') AS INTEGER) AS month,
+    CAST(strftime('%d', s.timestamp, 'unixepoch') AS INTEGER) AS day
 FROM datos_ncu_sensor AS s
 JOIN dispositivos AS d ON d.id = s.dispositivo_id
 WHERE d.tipo = 'NCU';
@@ -147,7 +159,10 @@ SELECT
     e.id,
     e.dispositivo_id,
     e.timestamp,
-    e.evento
+    e.evento,
+    CAST(strftime('%Y', e.timestamp, 'unixepoch') AS INTEGER) AS year,
+    CAST(strftime('%m', e.timestamp, 'unixepoch') AS INTEGER) AS month,
+    CAST(strftime('%d', e.timestamp, 'unixepoch') AS INTEGER) AS day
 FROM ncu_event_log AS e
 JOIN dispositivos AS d ON d.id = e.dispositivo_id
 WHERE d.tipo = 'NCU';

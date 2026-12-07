@@ -152,7 +152,17 @@ Las vistas de datos se definen en `crates/db/src/schema/views.rs` y se crean aut
 | `v_datos_ncu_sensor` | `datos_ncu_sensor` | `plant_id`, `ncu_id` |
 | `v_ncu_event_log` | `ncu_event_log` | `plant_id`, `ncu_id` |
 
-Cada vista antepone las columnas de contexto a **todas** las columnas originales de su tabla, incluidos `id`, `dispositivo_id` y `timestamp`. Las columnas originales se enumeran explícitamente en la definición y conservan sus tipos, valores y `NULL`. Los timestamps siguen siendo Unix epoch en segundos UTC.
+Cada vista antepone las columnas de contexto a **todas** las columnas originales de su tabla, incluidos `id`, `dispositivo_id` y `timestamp`, y añade al final `year`, `month` y `day`. Las columnas originales se enumeran explícitamente en la definición y conservan su orden, tipos, valores y `NULL`. Los timestamps siguen siendo Unix epoch en segundos UTC.
+
+| Columna calculada | Tipo del valor | Descripción |
+|-------------------|----------------|-------------|
+| `year` | INTEGER | Año de la fecha UTC del timestamp |
+| `month` | INTEGER | Mes UTC, de 1 a 12, sin ceros iniciales |
+| `day` | INTEGER | Día del mes UTC, de 1 a 31, sin ceros iniciales |
+
+Los tres campos se calculan con `strftime` usando el modificador `unixepoch` y se convierten a enteros; no dependen de la zona horaria local ni se almacenan en las tablas. Si el timestamp queda fuera del rango de fechas admitido por SQLite, los campos calculados son `NULL`.
+
+Las definiciones usan `CREATE VIEW IF NOT EXISTS`: estos campos se incorporan al crear las vistas, pero `initialize` no reemplaza automáticamente una definición anterior de una vista ya existente.
 
 El contexto se obtiene uniendo `dispositivo_id` con la clave primaria `dispositivos.id`, sin multiplicar los registros. `hsu_id` y `tcu_id` son el `device_id` registrado para dispositivos de tipo `HSU` y `TCU`, respectivamente. Las vistas de estado, sensores y eventos NCU se asocian a dispositivos de tipo `NCU`; los sensores NCU no se mezclan con los datos HSU. Los eventos distintos que comparten timestamp se conservan como filas distintas, con su texto original. Los filtros por planta y NCU, dispositivo y fechas, y la ordenación se aplican en los ejemplos SQL, no en las vistas. El rango temporal opcional es `[inicio, fin)`: incluye el inicio y excluye el fin.
 

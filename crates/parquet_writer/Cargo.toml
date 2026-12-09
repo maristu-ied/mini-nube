@@ -1,0 +1,10 @@
+[package]
+name = "mini-nube-parquet"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+arrow.workspace = true
+parquet.workspace = true
+thiserror.workspace = true

@@ -48,6 +48,17 @@ fn ejecutables_individuales_usan_data_en_la_raiz() {
 }
 
 #[test]
+fn main_to_parquet_exige_rutas() {
+    let output = Command::new(env!("CARGO_BIN_EXE_main_to_parquet"))
+        .output()
+        .unwrap();
+    assert!(!output.status.success());
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("--db-path"), "{stderr}");
+    assert!(stderr.contains("--output-path"), "{stderr}");
+}
+
+#[test]
 fn cli_unificado_usa_data_en_la_raiz() {
     let binary = env!("CARGO_BIN_EXE_mini-nube");
     assert_default_paths(binary, &["ingest-file"], &[DB_PATH, FILE_PATH]);

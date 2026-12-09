@@ -1,0 +1,17 @@
+[package]
+name = "mini-nube-db-to-parquet"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+mini-nube-parquet = { path = "../parquet_writer" }
+rusqlite.workspace = true
+chrono.workspace = true
+thiserror.workspace = true
+
+[dev-dependencies]
+mini-nube-db = { path = "../db" }
+arrow.workspace = true
+parquet.workspace = true
+tempfile.workspace = true

@@ -4,12 +4,14 @@ Sistema de almacenamiento e ingesta local de datos de plantas solares en SQLite.
 
 ## Estructura
 
-El proyecto es un workspace de Cargo con cinco crates:
+El proyecto es un workspace de Cargo con siete crates:
 
 - `crates/data_models/`: modelos de registro compartidos (`NcuRecord`, `SensorRecord`, `TcuRecord`, `EventLogRecord`), sin I/O.
 - `crates/csv_reader/`: lectura, detección de tipo y parseo de CSV; produce modelos de `data_models`.
 - `crates/db/`: esquema SQLite, conexión, repositorio e inserción de modelos; no conoce CSV.
 - `crates/csv_to_db/`: ingesta de CSV en SQLite (hash, recorrido de carpetas y orquestación); depende de `csv_reader`, `data_models` y `db`.
+- `crates/parquet_writer/`: escritura de los esquemas Parquet de Mini Nube; no lee SQLite ni CSV.
+- `crates/db_to_parquet/`: lectura de las vistas SQLite, preparación de datos y gestión de la exportación.
 - `crates/cli/`: interfaz de línea de comandos y ejecutables individuales.
 - `crates/csv_to_db/tests/fixtures/`: datos sintéticos para las pruebas de integración de la ingesta.
 
@@ -40,6 +42,41 @@ cargo run --release --bin main_ingest_folder -- --db-path data/Poggiorsini/Poggi
 
 ```bash
 cargo run --bin main_resume_db -- --db-path data/Poggiorsini/Poggiorsini_Rust.db
+```
+
+### Exportar eventos NCU a Parquet
+
+El directorio de salida debe existir antes de ejecutar el comando:
+
+```bash
+mkdir -p parquets
+cargo run --bin main_to_parquet -- --db-path data/Poggiorsini/Poggiorsini_Rust.db --output-path parquets
+```
+
+El CLI crea dentro de `parquets/` una estructura diaria de este tipo:
+
+```text
+ncu_event_log/<plant_id>/<year>/<month>/<day>/data.parquet
+ncu_telemetry/<plant_id>/<year>/<month>/<day>/data.parquet
+ncu_sensor_telemetry/<plant_id>/<year>/<month>/<day>/data.parquet
+hsu_telemetry/<plant_id>/<year>/<month>/<day>/data.parquet
+tcu_telemetry/<plant_id>/<year>/<month>/<day>/data.parquet
+```
+
+Por ejemplo:
+
+```text
+parquets/ncu_event_log/Poggiorsini/2026/09/01/data.parquet
+parquets/ncu_telemetry/Poggiorsini/2026/09/01/data.parquet
+parquets/ncu_sensor_telemetry/Poggiorsini/2026/09/01/data.parquet
+parquets/hsu_telemetry/Poggiorsini/2026/09/01/data.parquet
+parquets/tcu_telemetry/Poggiorsini/2026/09/01/data.parquet
+```
+
+Esta versión exporta los cinco tipos disponibles: eventos NCU, telemetría NCU, sensores NCU, telemetría HSU y telemetría TCU. Los datos de vistas de otros tipos todavía no implementadas se ignoran. Una reexportación reemplaza los `data.parquet` existentes mediante ficheros temporales y backups que se eliminan al terminar correctamente. Para consultar las opciones ejecuta:
+
+```bash
+cargo run --bin main_to_parquet -- --help
 ```
 
 ### CLI unificado

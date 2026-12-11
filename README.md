@@ -4,7 +4,7 @@ Sistema de almacenamiento e ingesta local de datos de plantas solares en SQLite.
 
 ## Estructura
 
-El proyecto es un workspace de Cargo con siete crates:
+El proyecto es un workspace de Cargo con ocho crates:
 
 - `crates/data_models/`: modelos de registro compartidos (`NcuRecord`, `SensorRecord`, `TcuRecord`, `EventLogRecord`), sin I/O.
 - `crates/csv_reader/`: lectura, detección de tipo y parseo de CSV; produce modelos de `data_models`.
@@ -12,6 +12,7 @@ El proyecto es un workspace de Cargo con siete crates:
 - `crates/csv_to_db/`: ingesta de CSV en SQLite (hash, recorrido de carpetas y orquestación); depende de `csv_reader`, `data_models` y `db`.
 - `crates/parquet_writer/`: escritura de los esquemas Parquet de Mini Nube; no lee SQLite ni CSV.
 - `crates/db_to_parquet/`: lectura de las vistas SQLite, preparación de datos y gestión de la exportación.
+- `crates/zip_to_parquet/`: selección de ZIPs diarios, extracción segura y conversión directa de CSV a Parquet sin SQLite; convierte estado, eventos y sensores NCU y telemetría TCU y HSU.
 - `crates/cli/`: interfaz de línea de comandos y ejecutables individuales.
 - `crates/csv_to_db/tests/fixtures/`: datos sintéticos para las pruebas de integración de la ingesta.
 
@@ -78,6 +79,34 @@ Esta versión exporta los cinco tipos disponibles: eventos NCU, telemetría NCU,
 ```bash
 cargo run --bin main_to_parquet -- --help
 ```
+
+### Convertir ZIPs diarios a Parquet sin SQLite
+
+El ejecutable `main_ingest_of_zips` requiere las cuatro opciones siguientes, sin valores predeterminados. La raíz de salida debe existir; los subdirectorios se crean según se necesiten:
+
+```bash
+cargo run --release --bin main_ingest_of_zips -- \
+  --input-dir /ruta/zips \
+  --output-dir /ruta/parquets \
+  --plant-id PLANTA \
+  --ncu-id NCU_1
+```
+
+Solo se procesan archivos `YYYY-MM-DD.zip` directamente en el directorio indicado, del más antiguo al más reciente. Los CSV deben estar en la raíz del ZIP. Todos sus registros deben pertenecer al día UTC del nombre del ZIP; una fecha imposible, un CSV inválido o un registro de otro día detienen la ejecución. Si no hay ZIP seleccionables, se informa de 0 ZIP y termina correctamente sin cambios.
+
+**Convierte los cinco tipos: estado NCU, eventos NCU, sensores NCU, TCU y HSU**, en ese orden. Los TCU y HSU se procesan por identificador textual ascendente, un CSV de equipo cada vez, añadiendo bloques a un único Parquet diario por tipo. Los datos HSU no se mezclan con los sensores NCU. Los archivos auxiliares se ignoran para la conversión y un ZIP sin CSV reconocidos produce error.
+
+La salida añade una partición por NCU, a diferencia de `db_to_parquet`:
+
+```text
+<salida>/ncu_telemetry/<plant_id>/<ncu_id>/<AAAA>/<MM>/<DD>/data.parquet
+```
+
+En estado, sensores y cada equipo TCU o HSU, para un mismo timestamp se conserva la última fila del CSV y las filas se ordenan por timestamp. En eventos se deduplica por timestamp y texto; los eventos distintos con igual timestamp se conservan y ordenan según su última aparición original. Una reimportación sustituye el Parquet completo de ese tipo, sin combinarlo con el anterior. Los tipos ausentes o sin registros conservan sus salidas existentes y no generan Parquet vacíos.
+
+Cada Parquet se escribe en un temporal exclusivo junto al destino y solo se publica al terminar correctamente. Ante error se conserva el fichero anterior de ese tipo y se detiene el comando, sin revertir los Parquet ya publicados. Se limpian únicamente los temporales propios tras éxito o error gestionado; no se recuperan restos de terminaciones abruptas. Se rechazan rutas peligrosas y enlaces simbólicos en el ZIP, identidades que no sean componentes de carpeta válidos y enlaces en las particiones de salida. La raíz de salida sí puede ser un enlace a un directorio existente.
+
+Este flujo no usa hashes ni auditoría de ingesta en SQLite y no modifica las rutas ni el comportamiento de `db_to_parquet`. La documentación completa está en [Ingesta de ZIPs diarios a Parquet](docs/ingesta-zips-a-parquet.md).
 
 ### CLI unificado
 

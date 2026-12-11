@@ -1,0 +1,21 @@
+[package]
+name = "mini-nube-zip-to-parquet"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+mini-nube-csv = { path = "../csv_reader" }
+mini-nube-parquet = { path = "../parquet_writer" }
+chrono.workspace = true
+tempfile.workspace = true
+thiserror.workspace = true
+zip.workspace = true
+
+[dev-dependencies]
+mini-nube-csv-to-db = { path = "../csv_to_db" }
+mini-nube-db = { path = "../db" }
+mini-nube-db-to-parquet = { path = "../db_to_parquet" }
+arrow.workspace = true
+parquet.workspace = true
+rusqlite.workspace = true

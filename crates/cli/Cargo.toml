@@ -24,10 +24,15 @@ path = "src/bin/main_resume_db.rs"
 name = "main_to_parquet"
 path = "src/bin/main_to_parquet.rs"
 
+[[bin]]
+name = "main_ingest_of_zips"
+path = "src/bin/main_ingest_of_zips.rs"
+
 [dependencies]
 mini-nube-csv = { path = "../csv_reader" }
 mini-nube-csv-to-db = { path = "../csv_to_db" }
 mini-nube-db = { path = "../db" }
 mini-nube-db-to-parquet = { path = "../db_to_parquet" }
+mini-nube-zip-to-parquet = { path = "../zip_to_parquet" }
 clap.workspace = true
 anyhow.workspace = true
